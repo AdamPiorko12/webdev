@@ -1,0 +1,462 @@
+/* =============================================================
+   RecipeShelf styles
+   Mobile-first: base rules target small screens, and min-width
+   media queries add layout for tablets (48em) and desktops (64em).
+   ============================================================= */
+
+/* ---------- Design tokens ---------- */
+:root {
+  --color-bg: #fbf7f1;
+  --color-surface: #ffffff;
+  --color-text: #2b2420;
+  --color-muted: #6b5f57;
+  --color-border: #e6ddd2;
+  --color-primary: #b8431b;        /* tomato; 5.3:1 contrast on white */
+  --color-primary-dark: #923514;
+  --color-accent: #3f6b4a;         /* herb green */
+  --color-accent-soft: #e5efe6;
+  --color-warm-soft: #fbe9df;
+  --color-success: #2f7a3d;
+  --color-error: #b3261e;
+
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-heading: Georgia, "Times New Roman", serif;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius: 0.75rem;
+  --shadow: 0 1px 2px rgba(43, 36, 32, 0.06), 0 4px 12px rgba(43, 36, 32, 0.06);
+  --container: 72rem;
+  --header-height: 3.75rem;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+main {
+  flex: 1;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  line-height: 1.2;
+  margin: 0 0 var(--space-3);
+}
+
+h1 { font-size: 2rem; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.2rem; }
+
+p {
+  margin: 0 0 var(--space-4);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: var(--color-primary);
+}
+
+a:hover {
+  color: var(--color-primary-dark);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: -100%;
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-text);
+  color: #fff;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+/* ---------- Header and navigation ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--header-height);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 2rem;
+  height: 2rem;
+}
+
+/* Hamburger button: only shown when JavaScript is running (html.js)
+   and the screen is narrow. Without JS the menu is always visible. */
+.nav-toggle {
+  display: none;
+  width: 2.75rem;            /* 44px touch target */
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.js .nav-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-toggle-bar,
+.nav-toggle-bar::before,
+.nav-toggle-bar::after {
+  display: block;
+  width: 1.25rem;
+  height: 2px;
+  background: var(--color-text);
+  border-radius: 2px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.nav-toggle-bar {
+  position: relative;
+}
+
+.nav-toggle-bar::before,
+.nav-toggle-bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.nav-toggle-bar::before { top: -6px; }
+.nav-toggle-bar::after  { top: 6px; }
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar {
+  background: transparent;
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar::before {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar::after {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+.site-nav {
+  width: 100%;
+}
+
+.js .site-nav {
+  display: none;
+}
+
+.js .site-nav.is-open {
+  display: block;
+}
+
+.nav-list {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2) 0 var(--space-3);
+}
+
+.nav-list a {
+  display: block;
+  padding: var(--space-3) var(--space-2);
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: 500;
+  border-radius: 0.5rem;
+}
+
+.nav-list a:hover {
+  background: var(--color-warm-soft);
+}
+
+.nav-list a[aria-current="page"] {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  background: linear-gradient(160deg, var(--color-warm-soft), var(--color-bg) 70%);
+  padding-block: var(--space-7) var(--space-6);
+}
+
+.eyebrow {
+  margin-bottom: var(--space-2);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.lead {
+  max-width: 40rem;
+  font-size: 1.1rem;
+  color: var(--color-muted);
+}
+
+/* ---------- Sections and cards ---------- */
+.section {
+  padding-block: var(--space-6);
+}
+
+.card-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+.card {
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.card p {
+  margin-bottom: 0;
+  color: var(--color-muted);
+}
+
+.card-badge {
+  display: inline-block;
+  margin-bottom: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  border-radius: 999px;
+}
+
+.card-badge--private {
+  color: var(--color-primary-dark);
+  background: var(--color-warm-soft);
+}
+
+.prose {
+  max-width: 44rem;
+}
+
+.prose ul {
+  padding-left: var(--space-5);
+  margin: 0 0 var(--space-4);
+}
+
+.empty-state {
+  text-align: center;
+  padding-block: var(--space-7);
+  margin-inline: auto;
+}
+
+/* ---------- Buttons ---------- */
+.button {
+  display: inline-block;
+  min-height: 2.75rem;
+  padding: var(--space-3) var(--space-5);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #fff;
+  background: var(--color-primary);
+  border: 0;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  color: #fff;
+  background: var(--color-primary-dark);
+}
+
+/* ---------- Status indicator (loading / ok / error) ---------- */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.status-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--color-muted);
+}
+
+.status.is-loading .status-dot {
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.status.is-ok .status-dot    { background: var(--color-success); }
+.status.is-error .status-dot { background: var(--color-error); }
+
+@keyframes pulse {
+  50% { opacity: 0.3; }
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  margin-top: var(--space-6);
+  padding-block: var(--space-5);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+/* ---------- Tablet (768px and up) ---------- */
+@media (min-width: 48em) {
+  h1 { font-size: 2.5rem; }
+
+  .container {
+    padding-inline: var(--space-6);
+  }
+
+  .header-inner {
+    flex-wrap: nowrap;
+  }
+
+  /* Menu is always visible inline; the hamburger is not needed. */
+  .js .nav-toggle {
+    display: none;
+  }
+
+  .site-nav,
+  .js .site-nav {
+    display: block;
+    width: auto;
+  }
+
+  .nav-list {
+    display: flex;
+    gap: var(--space-1);
+    padding: 0;
+  }
+
+  .nav-list a {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .card-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ---------- Desktop (1024px and up) ---------- */
+@media (min-width: 64em) {
+  h1 { font-size: 3rem; }
+
+  .hero {
+    padding-block: 5rem var(--space-7);
+  }
+
+  .card-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Respect users who ask the OS for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

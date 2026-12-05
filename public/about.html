@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="About RecipeShelf, a recipe discovery app with a personal cookbook.">
+  <title>About | RecipeShelf</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/img/favicon.svg" alt="" width="32" height="32">
+        <span>RecipeShelf</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="visually-hidden">Menu</span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul class="nav-list">
+          <li><a href="/">Home</a></li>
+          <li><a href="/about">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section">
+      <div class="container prose">
+        <h1>About RecipeShelf</h1>
+        <p>
+          RecipeShelf is a recipe discovery platform with a personal cookbook.
+          Anyone can browse and search recipes. Members can save recipes and
+          keep their own notes, ratings, cooking status and tags.
+        </p>
+        <p>
+          Recipe information comes from the free
+          <a href="https://www.themealdb.com" rel="noopener">TheMealDB</a> API.
+          Your browser asks our server for recipes, and our server fetches them
+          from TheMealDB.
+        </p>
+
+        <h2>Built with</h2>
+        <ul>
+          <li>Node.js and Express on the server</li>
+          <li>SQLite for accounts and saved recipes</li>
+          <li>HTML, CSS and vanilla JavaScript in the browser</li>
+        </ul>
+
+        <h2>Service status</h2>
+        <div class="status" id="server-status" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text">Checking server&hellip;</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span data-year></span> RecipeShelf. Recipe data from <a href="https://www.themealdb.com" rel="noopener">TheMealDB</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

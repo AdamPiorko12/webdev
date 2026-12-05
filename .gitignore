@@ -1,0 +1,20 @@
+# Dependencies (never commit or submit these; run npm install instead)
+node_modules/
+
+# Secrets and local configuration
+.env
+
+# Local SQLite database files (created automatically on first run)
+data/*.db
+data/*.db-wal
+data/*.db-shm
+
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+npm-debug.log*
+*.log

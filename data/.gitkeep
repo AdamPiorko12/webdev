@@ -1,0 +1,1 @@
+# Keeps the data/ folder in Git. The SQLite database file is created here on first run and is git-ignored.

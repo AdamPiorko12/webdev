@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="RecipeShelf: discover recipes from around the world and keep your own personal cookbook.">
+  <title>RecipeShelf | Discover recipes, build your cookbook</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/img/favicon.svg" alt="" width="32" height="32">
+        <span>RecipeShelf</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="visually-hidden">Menu</span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul class="nav-list">
+          <li><a href="/">Home</a></li>
+          <li><a href="/about">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container hero-inner">
+        <p class="eyebrow">Recipes from around the world</p>
+        <h1>Find something good to cook tonight.</h1>
+        <p class="lead">
+          Browse hundreds of recipes by name, ingredient, category or cuisine.
+          Sign up to save the ones you love, add your own notes and ratings,
+          and track what you have cooked.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="features-heading">
+      <div class="container">
+        <h2 id="features-heading">How RecipeShelf works</h2>
+        <ul class="card-grid" role="list">
+          <li class="card">
+            <span class="card-badge">No account needed</span>
+            <h3>Discover</h3>
+            <p>Search recipes by name or ingredient, filter by category and cuisine, and read full ingredients and method.</p>
+          </li>
+          <li class="card">
+            <span class="card-badge card-badge--private">Members</span>
+            <h3>Build your cookbook</h3>
+            <p>Save recipes to your own shelf and keep personal notes, ratings and tags alongside them.</p>
+          </li>
+          <li class="card">
+            <span class="card-badge card-badge--private">Members</span>
+            <h3>Track your cooking</h3>
+            <p>Mark recipes as Want to Cook, Tried or Favourite, then filter your cookbook to plan the week.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span data-year></span> RecipeShelf. Recipe data from <a href="https://www.themealdb.com" rel="noopener">TheMealDB</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>
