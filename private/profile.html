@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Your RecipeShelf profile.">
+  <title>My profile | RecipeShelf</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/js/main.js" defer></script>
+  <script src="/js/forms.js" defer></script>
+  <script src="/js/profile.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/img/favicon.svg" alt="" width="32" height="32">
+        <span>RecipeShelf</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="visually-hidden">Menu</span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul class="nav-list">
+          <li><a href="/">Home</a></li>
+          <li><a href="/about">About</a></li>
+          <li data-auth="guest"><a href="/login">Log in</a></li>
+          <li data-auth="guest"><a class="nav-cta" href="/register">Sign up</a></li>
+          <li data-auth="user" hidden><a href="/profile">My profile</a></li>
+          <li data-auth="user" hidden><button class="nav-button" type="button" data-logout>Log out</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section">
+      <div class="container">
+        <header class="page-header">
+          <h1>My profile</h1>
+          <p class="page-subtitle" data-profile-summary>Loading your profile&hellip;</p>
+        </header>
+
+        <div class="profile-grid">
+          <section class="form-card form-card--wide" aria-labelledby="details-heading">
+            <h2 id="details-heading">Profile details</h2>
+            <div class="alert" id="details-alert" role="alert" hidden></div>
+
+            <form id="details-form" novalidate>
+              <div class="field">
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text" readonly aria-describedby="username-hint">
+                <p class="field-hint" id="username-hint">Your username cannot be changed.</p>
+              </div>
+
+              <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email"
+                       required maxlength="254" aria-describedby="email-error">
+                <p class="field-error" id="email-error" data-error-for="email"></p>
+              </div>
+
+              <div class="field">
+                <label for="displayName">Display name <span class="optional">(optional)</span></label>
+                <input id="displayName" name="displayName" type="text" autocomplete="nickname"
+                       maxlength="50" aria-describedby="displayName-error">
+                <p class="field-error" id="displayName-error" data-error-for="displayName"></p>
+              </div>
+
+              <div class="field">
+                <label for="bio">Bio <span class="optional">(optional)</span></label>
+                <textarea id="bio" name="bio" rows="4" maxlength="500"
+                          aria-describedby="bio-hint bio-error"></textarea>
+                <p class="field-hint" id="bio-hint">Up to 500 characters, e.g. what you like to cook.</p>
+                <p class="field-error" id="bio-error" data-error-for="bio"></p>
+              </div>
+
+              <button class="button" type="submit">Save changes</button>
+            </form>
+          </section>
+
+          <div class="profile-side">
+            <section class="form-card form-card--wide" aria-labelledby="password-heading">
+              <h2 id="password-heading">Change password</h2>
+              <div class="alert" id="password-alert" role="alert" hidden></div>
+
+              <form id="password-form" novalidate>
+                <div class="field">
+                  <label for="currentPassword">Current password</label>
+                  <input id="currentPassword" name="currentPassword" type="password"
+                         autocomplete="current-password" required maxlength="72"
+                         aria-describedby="currentPassword-error">
+                  <p class="field-error" id="currentPassword-error" data-error-for="currentPassword"></p>
+                </div>
+
+                <div class="field">
+                  <label for="newPassword">New password</label>
+                  <input id="newPassword" name="newPassword" type="password" autocomplete="new-password"
+                         required minlength="8" maxlength="72" aria-describedby="newPassword-hint newPassword-error">
+                  <p class="field-hint" id="newPassword-hint">At least 8 characters, including a letter and a number.</p>
+                  <p class="field-error" id="newPassword-error" data-error-for="newPassword"></p>
+                </div>
+
+                <div class="field">
+                  <label for="confirmNewPassword">Confirm new password</label>
+                  <input id="confirmNewPassword" name="confirmPassword" type="password"
+                         autocomplete="new-password" required maxlength="72"
+                         aria-describedby="confirmPassword-error">
+                  <p class="field-error" id="confirmPassword-error" data-error-for="confirmPassword"></p>
+                </div>
+
+                <button class="button" type="submit">Change password</button>
+              </form>
+            </section>
+
+            <section class="form-card form-card--wide danger-zone" aria-labelledby="delete-heading">
+              <h2 id="delete-heading">Delete account</h2>
+              <p>This permanently deletes your account and everything in your cookbook. It cannot be undone.</p>
+              <div class="alert" id="delete-alert" role="alert" hidden></div>
+
+              <form id="delete-form" novalidate>
+                <div class="field">
+                  <label for="deletePassword">Enter your password to confirm</label>
+                  <input id="deletePassword" name="password" type="password" autocomplete="current-password"
+                         required maxlength="72" aria-describedby="password-error">
+                  <p class="field-error" id="password-error" data-error-for="password"></p>
+                </div>
+
+                <div class="field checkbox-field">
+                  <input id="confirmDelete" name="confirmDelete" type="checkbox" aria-describedby="confirmDelete-error">
+                  <label for="confirmDelete">I understand this cannot be undone.</label>
+                  <p class="field-error" id="confirmDelete-error" data-error-for="confirmDelete"></p>
+                </div>
+
+                <button class="button button--danger" type="submit">Delete my account</button>
+              </form>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span data-year></span> RecipeShelf. Recipe data from <a href="https://www.themealdb.com" rel="noopener">TheMealDB</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

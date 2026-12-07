@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Log in to your RecipeShelf account.">
+  <title>Log in | RecipeShelf</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/js/main.js" defer></script>
+  <script src="/js/forms.js" defer></script>
+  <script src="/js/auth-pages.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/img/favicon.svg" alt="" width="32" height="32">
+        <span>RecipeShelf</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="visually-hidden">Menu</span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul class="nav-list">
+          <li><a href="/">Home</a></li>
+          <li><a href="/about">About</a></li>
+          <li data-auth="guest"><a href="/login">Log in</a></li>
+          <li data-auth="guest"><a class="nav-cta" href="/register">Sign up</a></li>
+          <li data-auth="user" hidden><a href="/profile">My profile</a></li>
+          <li data-auth="user" hidden><button class="nav-button" type="button" data-logout>Log out</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section">
+      <div class="container">
+        <div class="form-card">
+          <h1>Log in</h1>
+          <p class="form-intro">Welcome back. Log in to see your profile and cookbook.</p>
+
+          <div class="alert" data-form-alert role="alert" hidden></div>
+
+          <form id="login-form" novalidate>
+            <div class="field">
+              <label for="identifier">Username or email</label>
+              <input id="identifier" name="identifier" type="text" autocomplete="username"
+                     required maxlength="254" aria-describedby="identifier-error">
+              <p class="field-error" id="identifier-error" data-error-for="identifier"></p>
+            </div>
+
+            <div class="field">
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" autocomplete="current-password"
+                     required maxlength="72" aria-describedby="password-error">
+              <p class="field-error" id="password-error" data-error-for="password"></p>
+            </div>
+
+            <button class="button button--block" type="submit">Log in</button>
+          </form>
+
+          <p class="form-footer">New to RecipeShelf? <a href="/register">Create an account</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span data-year></span> RecipeShelf. Recipe data from <a href="https://www.themealdb.com" rel="noopener">TheMealDB</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

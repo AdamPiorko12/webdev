@@ -386,6 +386,209 @@ a:hover {
   50% { opacity: 0.3; }
 }
 
+/* ---------- Auth links in the navigation ---------- */
+/* Make sure the hidden attribute always wins over display rules. */
+[hidden] {
+  display: none !important;
+}
+
+.nav-button {
+  display: block;
+  width: 100%;
+  padding: var(--space-3) var(--space-2);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  color: var(--color-text);
+  background: none;
+  border: 0;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.nav-button:hover {
+  background: var(--color-warm-soft);
+}
+
+.nav-list a.nav-cta {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* ---------- Alerts and notices ---------- */
+.alert {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  font-weight: 500;
+}
+
+.alert--error {
+  color: var(--color-error);
+  background: #fdecea;
+  border-color: #f5c2bd;
+}
+
+.alert--success {
+  color: var(--color-success);
+  background: var(--color-accent-soft);
+  border-color: #bcd6c1;
+}
+
+.page-notice {
+  margin-top: var(--space-4);
+  margin-bottom: 0;
+}
+
+/* ---------- Forms ---------- */
+.page-header {
+  margin-bottom: var(--space-5);
+}
+
+.page-subtitle {
+  color: var(--color-muted);
+  margin: 0;
+}
+
+.form-card {
+  max-width: 28rem;
+  margin-inline: auto;
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.form-card--wide {
+  max-width: none;
+  margin: 0;
+}
+
+.form-intro {
+  color: var(--color-muted);
+}
+
+.form-footer {
+  margin: var(--space-5) 0 0;
+  text-align: center;
+}
+
+.field {
+  margin-bottom: var(--space-4);
+}
+
+.field label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: 600;
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.field input:not([type="checkbox"]),
+.field textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  font-size: 1rem; /* 16px stops iOS zooming into the field */
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid #b9ab9d;
+  border-radius: 0.5rem;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field input[readonly] {
+  color: var(--color-muted);
+  background: var(--color-bg);
+}
+
+.field input[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 1px var(--color-error);
+}
+
+.field-hint {
+  margin: var(--space-1) 0 0;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.field-error {
+  margin: var(--space-1) 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-error);
+}
+
+.field-error:empty {
+  display: none;
+}
+
+.checkbox-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.checkbox-field input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--color-error);
+}
+
+.checkbox-field label {
+  margin: 0;
+  font-weight: 500;
+}
+
+.checkbox-field .field-error {
+  flex-basis: 100%;
+}
+
+.button--block {
+  width: 100%;
+}
+
+.button--danger {
+  background: var(--color-error);
+}
+
+.button--danger:hover {
+  background: #8c1d17;
+}
+
+.button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+/* ---------- Profile page ---------- */
+.profile-grid,
+.profile-side {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.danger-zone {
+  border-color: #f5c2bd;
+}
+
+.danger-zone h2 {
+  color: var(--color-error);
+}
+
 /* ---------- Footer ---------- */
 .site-footer {
   margin-top: var(--space-6);
@@ -429,8 +632,26 @@ a:hover {
     padding: 0;
   }
 
-  .nav-list a {
+  .nav-list {
+    align-items: center;
+  }
+
+  .nav-list a,
+  .nav-button {
     padding: var(--space-2) var(--space-3);
+  }
+
+  .nav-list a.nav-cta {
+    color: #fff;
+    background: var(--color-primary);
+  }
+
+  .nav-list a.nav-cta:hover {
+    background: var(--color-primary-dark);
+  }
+
+  .form-card {
+    padding: var(--space-6);
   }
 
   .card-grid {
@@ -448,6 +669,12 @@ a:hover {
 
   .card-grid {
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* Profile: details on the left, password and delete on the right. */
+  .profile-grid {
+    grid-template-columns: 3fr 2fr;
+    align-items: start;
   }
 }
 

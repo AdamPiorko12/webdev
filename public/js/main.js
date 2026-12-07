@@ -1,10 +1,14 @@
 /**
- * Shared frontend script, loaded on every page.
- * - Mobile navigation toggle
- * - Highlights the current page in the navigation
- * - Footer year
- * - fetchJson(): a small async helper reused by later stages
+ * Shared frontend script, loaded first on every page.
+ * - fetchJson() / sendJson(): async helpers for talking to our API
+ * - Login state: authReady resolves to the logged-in user (or null)
+ *   and shows the right navigation links
+ * - Mobile navigation toggle, current page highlight, footer year
+ * - One-off notices (e.g. "You have been logged out")
  * - Service status check on the About page
+ *
+ * Other page scripts are loaded after this one (all with `defer`), so
+ * they can use fetchJson, sendJson and authReady.
  */
 
 // Tells the CSS that JavaScript is available (used by the mobile menu).
@@ -13,7 +17,8 @@ document.documentElement.classList.add('js');
 /**
  * Fetches JSON from our own backend with a timeout.
  * Throws an Error with a user-friendly message if the request fails,
- * times out or returns a non-2xx status.
+ * times out or returns a non-2xx status. When the server sends
+ * per-field validation messages they are available as error.fields.
  */
 async function fetchJson(url, { timeoutMs = 8000, ...options } = {}) {
   const controller = new AbortController();
@@ -37,6 +42,7 @@ async function fetchJson(url, { timeoutMs = 8000, ...options } = {}) {
       const message = (data && data.error) || `Request failed (${response.status}).`;
       const error = new Error(message);
       error.status = response.status;
+      error.fields = (data && data.fields) || {};
       throw error;
     }
     return data;
@@ -52,6 +58,79 @@ async function fetchJson(url, { timeoutMs = 8000, ...options } = {}) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** Sends `data` as JSON with the given method (POST, PUT, DELETE). */
+function sendJson(url, method, data = {}) {
+  return fetchJson(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+}
+
+/** Shows or hides nav items marked data-auth="guest" / data-auth="user". */
+function updateAuthNav(user) {
+  document.querySelectorAll('[data-auth]').forEach((item) => {
+    const forUser = item.dataset.auth === 'user';
+    item.hidden = user ? !forUser : forUser;
+  });
+}
+
+/**
+ * Resolves to the logged-in user object, or null for visitors.
+ * Started immediately so the nav updates as early as possible.
+ */
+const authReady = fetchJson('/api/auth/me')
+  .then((data) => {
+    const user = (data && data.user) || null;
+    updateAuthNav(user);
+    return user;
+  })
+  .catch(() => null); // if the check fails, behave as a visitor
+
+function initLogoutButtons() {
+  document.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-logout]');
+    if (!button) return;
+    button.disabled = true;
+    try {
+      await sendJson('/api/auth/logout', 'POST');
+      window.location.assign('/?notice=logged-out');
+    } catch (err) {
+      button.disabled = false;
+      showNotice(err.message, 'error');
+    }
+  });
+}
+
+// Fixed messages for ?notice=... in the URL. Only these keys are shown,
+// so the URL cannot be used to inject text into the page.
+const NOTICES = {
+  'logged-out': 'You have been logged out.',
+  'account-deleted': 'Your account has been deleted.',
+};
+
+/** Shows a dismissible message at the top of the main content. */
+function showNotice(message, type = 'success') {
+  const main = document.getElementById('main');
+  if (!main) return;
+  const notice = document.createElement('div');
+  notice.className = `container page-notice alert alert--${type}`;
+  notice.setAttribute('role', type === 'error' ? 'alert' : 'status');
+  notice.textContent = message;
+  main.prepend(notice);
+}
+
+function showNoticeFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const message = NOTICES[params.get('notice')];
+  if (!message) return;
+  showNotice(message);
+  // Remove ?notice= so refreshing the page doesn't show it again.
+  params.delete('notice');
+  const query = params.toString();
+  window.history.replaceState(null, '', window.location.pathname + (query ? `?${query}` : ''));
 }
 
 function initNavToggle() {
@@ -113,9 +192,10 @@ async function initServiceStatus() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  initNavToggle();
-  markCurrentNavLink();
-  setFooterYear();
-  initServiceStatus();
-});
+// Scripts with `defer` run after the HTML is parsed, so the DOM is ready.
+initNavToggle();
+initLogoutButtons();
+markCurrentNavLink();
+setFooterYear();
+showNoticeFromUrl();
+initServiceStatus();
