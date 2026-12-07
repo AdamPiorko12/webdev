@@ -20,6 +20,16 @@ CREATE TABLE IF NOT EXISTS users (
   updated_at     TEXT    NOT NULL DEFAULT (datetime('now'))
 );
 
+-- Login sessions (Stage 2). Stored in SQLite so users stay logged in
+-- when the server restarts. Managed by src/db/session-store.js.
+CREATE TABLE IF NOT EXISTS sessions (
+  sid      TEXT    PRIMARY KEY,                 -- random session id from the cookie
+  sess     TEXT    NOT NULL,                    -- session data as JSON
+  expires  INTEGER NOT NULL                     -- expiry time in ms since 1970
+);
+
+CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions (expires);
+
 -- A recipe saved to a user's personal cookbook (used from Stage 4).
 CREATE TABLE IF NOT EXISTS saved_recipes (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,

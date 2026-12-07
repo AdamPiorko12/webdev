@@ -26,6 +26,10 @@
         <ul class="nav-list">
           <li><a href="/">Home</a></li>
           <li><a href="/about">About</a></li>
+          <li data-auth="guest"><a href="/login">Log in</a></li>
+          <li data-auth="guest"><a class="nav-cta" href="/register">Sign up</a></li>
+          <li data-auth="user" hidden><a href="/profile">My profile</a></li>
+          <li data-auth="user" hidden><button class="nav-button" type="button" data-logout>Log out</button></li>
         </ul>
       </nav>
     </div>

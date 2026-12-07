@@ -5,21 +5,63 @@
  */
 const path = require('path');
 const express = require('express');
+const session = require('express-session');
 const config = require('./config');
+const db = require('./db/connection');
+const SqliteSessionStore = require('./db/session-store');
+const { loadUser } = require('./middleware/auth');
 const healthRouter = require('./routes/health');
+const authRouter = require('./routes/auth');
+const profileRouter = require('./routes/profile');
+const pagesRouter = require('./routes/pages');
 
 const app = express();
 const PUBLIC_DIR = path.join(config.projectRoot, 'public');
 
-// Parse JSON request bodies (used by forms from Stage 2 onwards).
-// The size limit stops oversized payloads.
+// When deployed behind a proxy (most hosts), trust it so secure cookies work.
+if (config.isProduction) {
+  app.set('trust proxy', 1);
+}
+
+// Parse JSON request bodies. The size limit stops oversized payloads.
 app.use(express.json({ limit: '10kb' }));
 
-// Static frontend. `extensions` lets /about serve public/about.html.
+// Static frontend (public area). `extensions` lets /about serve about.html.
 app.use(express.static(PUBLIC_DIR, { extensions: ['html'] }));
 
+// Login sessions, stored in SQLite so they survive restarts.
+app.use(
+  session({
+    name: config.sessionCookieName,
+    secret: config.sessionSecret,
+    store: new SqliteSessionStore(db),
+    resave: false, // don't rewrite unchanged sessions
+    saveUninitialized: false, // no session (or cookie) until someone logs in
+    rolling: true, // each request extends the 7-day expiry
+    cookie: {
+      httpOnly: true, // page JavaScript cannot read the cookie
+      sameSite: 'lax', // not sent on cross-site POSTs (CSRF protection)
+      secure: config.isProduction, // HTTPS only in production
+      maxAge: config.sessionMaxAgeMs,
+    },
+  })
+);
+
+// Puts the logged-in user (or null) on req.user for every route below.
+app.use(loadUser);
+
+// ---- Private pages (login required) ----
+app.use(pagesRouter);
+
 // ---- API routes ----
+// API answers can contain personal data, so browsers must not cache them.
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
 app.use('/api/health', healthRouter);
+app.use('/api/auth', authRouter);
+app.use('/api/profile', profileRouter);
 
 // Unknown API route: answer in JSON, because the frontend expects JSON.
 app.use('/api', (req, res) => {

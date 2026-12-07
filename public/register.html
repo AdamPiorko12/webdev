@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Create a free RecipeShelf account.">
+  <title>Sign up | RecipeShelf</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/js/main.js" defer></script>
+  <script src="/js/forms.js" defer></script>
+  <script src="/js/auth-pages.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/img/favicon.svg" alt="" width="32" height="32">
+        <span>RecipeShelf</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="visually-hidden">Menu</span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul class="nav-list">
+          <li><a href="/">Home</a></li>
+          <li><a href="/about">About</a></li>
+          <li data-auth="guest"><a href="/login">Log in</a></li>
+          <li data-auth="guest"><a class="nav-cta" href="/register">Sign up</a></li>
+          <li data-auth="user" hidden><a href="/profile">My profile</a></li>
+          <li data-auth="user" hidden><button class="nav-button" type="button" data-logout>Log out</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section">
+      <div class="container">
+        <div class="form-card">
+          <h1>Create your account</h1>
+          <p class="form-intro">Sign up to save recipes, add notes and ratings, and track what you cook.</p>
+
+          <div class="alert" data-form-alert role="alert" hidden></div>
+
+          <form id="register-form" novalidate>
+            <div class="field">
+              <label for="username">Username</label>
+              <input id="username" name="username" type="text" autocomplete="username"
+                     required minlength="3" maxlength="30" pattern="[A-Za-z0-9_]{3,30}"
+                     aria-describedby="username-hint username-error">
+              <p class="field-hint" id="username-hint">3 to 30 characters: letters, numbers and underscores.</p>
+              <p class="field-error" id="username-error" data-error-for="username"></p>
+            </div>
+
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" autocomplete="email"
+                     required maxlength="254" aria-describedby="email-error">
+              <p class="field-error" id="email-error" data-error-for="email"></p>
+            </div>
+
+            <div class="field">
+              <label for="displayName">Display name <span class="optional">(optional)</span></label>
+              <input id="displayName" name="displayName" type="text" autocomplete="nickname"
+                     maxlength="50" aria-describedby="displayName-error">
+              <p class="field-error" id="displayName-error" data-error-for="displayName"></p>
+            </div>
+
+            <div class="field">
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" autocomplete="new-password"
+                     required minlength="8" maxlength="72" aria-describedby="password-hint password-error">
+              <p class="field-hint" id="password-hint">At least 8 characters, including a letter and a number.</p>
+              <p class="field-error" id="password-error" data-error-for="password"></p>
+            </div>
+
+            <div class="field">
+              <label for="confirmPassword">Confirm password</label>
+              <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password"
+                     required maxlength="72" aria-describedby="confirmPassword-error">
+              <p class="field-error" id="confirmPassword-error" data-error-for="confirmPassword"></p>
+            </div>
+
+            <button class="button button--block" type="submit">Create account</button>
+          </form>
+
+          <p class="form-footer">Already have an account? <a href="/login">Log in</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span data-year></span> RecipeShelf. Recipe data from <a href="https://www.themealdb.com" rel="noopener">TheMealDB</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

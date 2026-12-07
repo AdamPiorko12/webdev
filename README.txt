@@ -7,7 +7,7 @@ Registered users save recipes with notes, ratings, cooking status and tags.
 
 Stack: Node.js, Express, SQLite (built into Node.js, no native build needed), HTML, CSS, vanilla JavaScript.
 
-Current status: Stage 1 of 8 (project foundation). See "Development stages" below.
+Current status: Stage 2 of 8 (authentication). See "Development stages" below.
 
 
 Requirements
@@ -44,6 +44,11 @@ PORT        Port for the web server (default 3000)
 NODE_ENV    development or production
 DB_PATH     SQLite database file, relative to the project root
             (default data/recipeshelf.db)
+SESSION_SECRET
+            Long random string that signs login cookies. Generate one with:
+              node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+            Required in production. If it is missing in development, a
+            temporary secret is used and everyone is logged out on restart.
 
 .env is git-ignored. Never commit real secrets.
 
@@ -54,22 +59,43 @@ server.js              Starts the HTTP server
 src/app.js             Express app: middleware, routes, 404 and error handling
 src/config.js          Reads configuration from environment variables
 src/db/connection.js   Opens SQLite and applies the schema
-src/routes/            API route handlers (currently /api/health)
+src/db/session-store.js  Saves login sessions in SQLite
+src/models/            SQL queries for each table (user-model.js)
+src/middleware/auth.js Loads the logged-in user; protects private routes
+src/routes/            API route handlers and private page routes
+src/utils/             Validation and session helpers
 database/schema.sql    Database creation script (all tables)
 database/init-db.js    Creates the database and lists its tables
 data/                  SQLite database file lives here (git-ignored)
-public/                Frontend: HTML pages, css/, js/, img/
+public/                Public area: HTML pages, css/, js/, img/
+private/               Private pages, only sent to logged-in users
 
 
 API endpoints
 -------------
-GET /api/health        Server and database status
+GET    /api/health            Server and database status
+
+Authentication (public)
+POST   /api/auth/register     Create account and log in
+POST   /api/auth/login        Log in with username or email
+POST   /api/auth/logout       Log out
+GET    /api/auth/me           Current user, or { "user": null }
+
+Profile (login required, otherwise 401)
+GET    /api/profile           View my profile
+PUT    /api/profile           Edit email, display name, bio
+PUT    /api/profile/password  Change password
+DELETE /api/profile           Delete my account (password required)
+
+Pages
+/login, /register      Public
+/profile               Private: redirects to /login when logged out
 
 
 Development stages
 ------------------
 1. Project foundation (complete)
-2. Authentication
+2. Authentication (complete)
 3. TheMealDB integration
 4. Personal cookbook CRUD
 5. Advanced search and filtering
