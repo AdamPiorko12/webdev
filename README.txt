@@ -7,7 +7,7 @@ Registered users save recipes with notes, ratings, cooking status and tags.
 
 Stack: Node.js, Express, SQLite (built into Node.js, no native build needed), HTML, CSS, vanilla JavaScript.
 
-Current status: Stage 2 of 8 (authentication). See "Development stages" below.
+Current status: Stage 3 of 8 (TheMealDB recipe search). See "Development stages" below.
 
 
 Requirements
@@ -49,6 +49,11 @@ SESSION_SECRET
               node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
             Required in production. If it is missing in development, a
             temporary secret is used and everyone is logged out on restart.
+MEALDB_API_KEY
+            TheMealDB API key (default 1, the free test key for
+            development and educational use).
+MEALDB_BASE_URL
+            Optional. Defaults to https://www.themealdb.com/api/json/v1
 
 .env is git-ignored. Never commit real secrets.
 
@@ -61,9 +66,10 @@ src/config.js          Reads configuration from environment variables
 src/db/connection.js   Opens SQLite and applies the schema
 src/db/session-store.js  Saves login sessions in SQLite
 src/models/            SQL queries for each table (user-model.js)
+src/services/mealdb.js All requests to TheMealDB, with timeout, caching and error handling
 src/middleware/auth.js Loads the logged-in user; protects private routes
 src/routes/            API route handlers and private page routes
-src/utils/             Validation and session helpers
+src/utils/             Validation, session helpers and HttpError
 database/schema.sql    Database creation script (all tables)
 database/init-db.js    Creates the database and lists its tables
 data/                  SQLite database file lives here (git-ignored)
@@ -87,7 +93,17 @@ PUT    /api/profile           Edit email, display name, bio
 PUT    /api/profile/password  Change password
 DELETE /api/profile           Delete my account (password required)
 
+Recipes (public, data from TheMealDB)
+GET    /api/recipes/search?q=pasta&type=name         Search by recipe name
+GET    /api/recipes/search?q=garlic&type=ingredient  Search by one ingredient
+GET    /api/recipes/random    One random recipe
+GET    /api/recipes/:id       Full recipe: ingredients, steps, links
+Errors: 400 invalid input, 404 recipe not found,
+        502 TheMealDB unavailable, 504 TheMealDB timed out (8 s)
+
 Pages
+/                      Public: recipe search (?q=...&type=name|ingredient)
+/recipe?id=52772       Public: recipe details
 /login, /register      Public
 /profile               Private: redirects to /login when logged out
 
@@ -96,7 +112,7 @@ Development stages
 ------------------
 1. Project foundation (complete)
 2. Authentication (complete)
-3. TheMealDB integration
+3. TheMealDB integration (complete)
 4. Personal cookbook CRUD
 5. Advanced search and filtering
 6. Security and responsive polish

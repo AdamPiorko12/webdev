@@ -8,6 +8,8 @@
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/styles.css">
   <script src="/js/main.js" defer></script>
+  <script src="/js/recipes-ui.js" defer></script>
+  <script src="/js/search.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -41,10 +43,49 @@
         <p class="eyebrow">Recipes from around the world</p>
         <h1>Find something good to cook tonight.</h1>
         <p class="lead">
-          Browse hundreds of recipes by name, ingredient, category or cuisine.
-          Sign up to save the ones you love, add your own notes and ratings,
-          and track what you have cooked.
+          Search hundreds of recipes by name or ingredient. Sign up to save
+          the ones you love, add your own notes and ratings, and track what
+          you have cooked.
         </p>
+
+        <form class="search-form" id="search-form" role="search" action="/" method="get">
+          <fieldset class="search-type">
+            <legend class="visually-hidden">Search by</legend>
+            <input type="radio" id="type-name" name="type" value="name" checked>
+            <label for="type-name">Recipe name</label>
+            <input type="radio" id="type-ingredient" name="type" value="ingredient">
+            <label for="type-ingredient">Ingredient</label>
+          </fieldset>
+
+          <div class="search-row">
+            <label class="visually-hidden" for="search-input">Search recipes</label>
+            <input class="search-input" id="search-input" name="q" type="search"
+                   placeholder="e.g. lasagne" maxlength="60" autocomplete="off"
+                   aria-describedby="search-hint">
+            <button class="button" type="submit">Search</button>
+          </div>
+          <p class="search-hint" id="search-hint">Search by recipe name, e.g. lasagne, curry or pie.</p>
+        </form>
+
+        <div class="quick-searches">
+          <span class="quick-label" id="quick-label">Try:</span>
+          <ul class="chip-list" aria-labelledby="quick-label">
+            <li><a class="chip" href="/?q=chicken&amp;type=ingredient">Chicken</a></li>
+            <li><a class="chip" href="/?q=pasta&amp;type=name">Pasta</a></li>
+            <li><a class="chip" href="/?q=salmon&amp;type=ingredient">Salmon</a></li>
+            <li><a class="chip" href="/?q=curry&amp;type=name">Curry</a></li>
+            <li><a class="chip" href="/?q=cake&amp;type=name">Cake</a></li>
+          </ul>
+          <button class="chip chip--button" type="button" id="random-button">Surprise me</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section results-section" id="results" aria-labelledby="results-heading" hidden>
+      <div class="container">
+        <h2 id="results-heading" class="results-heading" tabindex="-1">Results</h2>
+        <div class="results-status" id="results-status" role="status" aria-live="polite"></div>
+        <ul class="recipe-grid" id="results-list" role="list"></ul>
       </div>
     </section>
 

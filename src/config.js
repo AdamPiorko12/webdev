@@ -38,6 +38,12 @@ const config = {
   sessionSecret,
   sessionCookieName: 'recipeshelf.sid',
   sessionMaxAgeMs: 7 * 24 * 60 * 60 * 1000, // stay logged in for 7 days
+  mealdb: {
+    // "1" is TheMealDB's free test key, allowed for development and education.
+    baseUrl: (process.env.MEALDB_BASE_URL || 'https://www.themealdb.com/api/json/v1').replace(/\/+$/, ''),
+    apiKey: process.env.MEALDB_API_KEY || '1',
+    timeoutMs: 8000, // give up on TheMealDB after 8 seconds
+  },
 };
 
 module.exports = config;

@@ -13,6 +13,7 @@ const { loadUser } = require('./middleware/auth');
 const healthRouter = require('./routes/health');
 const authRouter = require('./routes/auth');
 const profileRouter = require('./routes/profile');
+const recipesRouter = require('./routes/recipes');
 const pagesRouter = require('./routes/pages');
 
 const app = express();
@@ -62,6 +63,7 @@ app.use('/api', (req, res, next) => {
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/profile', profileRouter);
+app.use('/api/recipes', recipesRouter); // public: no login needed
 
 // Unknown API route: answer in JSON, because the frontend expects JSON.
 app.use('/api', (req, res) => {
@@ -78,13 +80,14 @@ app.use((req, res) => {
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   const status = err.status || err.statusCode || 500;
-  if (status >= 500) {
-    console.error(err); // full details for real server errors
+  if (status >= 500 && !err.isPublic) {
+    console.error(err); // full details for unexpected server errors
   } else {
     console.warn(`${status} ${req.method} ${req.originalUrl}: ${err.message}`);
   }
   let message = 'Something went wrong. Please try again.';
-  if (status === 413) message = 'Request body is too large.';
+  if (err.isPublic) message = err.message; // HttpError: written to be shown to users
+  else if (status === 413) message = 'Request body is too large.';
   else if (status < 500) message = 'Bad request.';
   if (req.path.startsWith('/api')) {
     res.status(status).json({ error: message });

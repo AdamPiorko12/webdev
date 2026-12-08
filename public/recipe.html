@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ingredients and step-by-step method for this recipe on RecipeShelf.">
+  <title>Recipe | RecipeShelf</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/js/main.js" defer></script>
+  <script src="/js/recipes-ui.js" defer></script>
+  <script src="/js/recipe.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/img/favicon.svg" alt="" width="32" height="32">
+        <span>RecipeShelf</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="visually-hidden">Menu</span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul class="nav-list">
+          <li><a href="/">Home</a></li>
+          <li><a href="/about">About</a></li>
+          <li data-auth="guest"><a href="/login">Log in</a></li>
+          <li data-auth="guest"><a class="nav-cta" href="/register">Sign up</a></li>
+          <li data-auth="user" hidden><a href="/profile">My profile</a></li>
+          <li data-auth="user" hidden><button class="nav-button" type="button" data-logout>Log out</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <p class="back-link"><a href="/" id="back-link">&larr; Back to search</a></p>
+    </div>
+
+    <!-- Filled in by js/recipe.js once the recipe has loaded. -->
+    <div class="container" id="recipe-status" role="status" aria-live="polite"></div>
+
+    <article class="recipe" id="recipe" hidden>
+      <header class="container recipe-header">
+        <div class="recipe-media">
+          <img id="recipe-image" alt="" width="700" height="700">
+        </div>
+        <div class="recipe-intro">
+          <h1 id="recipe-title" tabindex="-1"></h1>
+          <ul class="tag-list" id="recipe-meta" role="list"></ul>
+          <p class="recipe-links" id="recipe-links"></p>
+        </div>
+      </header>
+
+      <div class="container recipe-body">
+        <section class="recipe-ingredients" aria-labelledby="ingredients-heading">
+          <h2 id="ingredients-heading">Ingredients</h2>
+          <ul class="ingredient-list" id="ingredient-list" role="list"></ul>
+        </section>
+
+        <section class="recipe-method" aria-labelledby="method-heading">
+          <h2 id="method-heading">Method</h2>
+          <ol class="step-list" id="step-list"></ol>
+        </section>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span data-year></span> RecipeShelf. Recipe data from <a href="https://www.themealdb.com" rel="noopener">TheMealDB</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>
