@@ -14,6 +14,7 @@ const healthRouter = require('./routes/health');
 const authRouter = require('./routes/auth');
 const profileRouter = require('./routes/profile');
 const recipesRouter = require('./routes/recipes');
+const cookbookRouter = require('./routes/cookbook');
 const pagesRouter = require('./routes/pages');
 
 const app = express();
@@ -64,6 +65,7 @@ app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/profile', profileRouter);
 app.use('/api/recipes', recipesRouter); // public: no login needed
+app.use('/api/cookbook', cookbookRouter); // private: login required
 
 // Unknown API route: answer in JSON, because the frontend expects JSON.
 app.use('/api', (req, res) => {

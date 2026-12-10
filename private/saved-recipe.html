@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Edit a recipe in your RecipeShelf cookbook.">
+  <title>My cookbook | RecipeShelf</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/js/main.js" defer></script>
+  <script src="/js/forms.js" defer></script>
+  <script src="/js/recipes-ui.js" defer></script>
+  <script src="/js/cookbook-ui.js" defer></script>
+  <script src="/js/saved-recipe.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/img/favicon.svg" alt="" width="32" height="32">
+        <span>RecipeShelf</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="visually-hidden">Menu</span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul class="nav-list">
+          <li><a href="/">Home</a></li>
+          <li><a href="/about">About</a></li>
+          <li data-auth="guest"><a href="/login">Log in</a></li>
+          <li data-auth="guest"><a class="nav-cta" href="/register">Sign up</a></li>
+          <li data-auth="user" hidden><a href="/cookbook">My cookbook</a></li>
+          <li data-auth="user" hidden><a href="/profile">My profile</a></li>
+          <li data-auth="user" hidden><button class="nav-button" type="button" data-logout>Log out</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <p class="back-link"><a href="/cookbook">&larr; Back to my cookbook</a></p>
+    </div>
+
+    <div class="container" id="saved-status" role="status" aria-live="polite"></div>
+
+    <section class="section saved-recipe" id="saved-recipe" aria-labelledby="saved-title" hidden>
+      <div class="container">
+        <header class="saved-header">
+          <img id="saved-image" alt="" width="120" height="120">
+          <div>
+            <h1 id="saved-title"></h1>
+            <p class="page-subtitle" id="saved-meta"></p>
+            <p class="saved-updated" id="saved-updated"></p>
+            <a id="full-recipe-link" href="/">View the full recipe &rarr;</a>
+          </div>
+        </header>
+
+        <div class="profile-grid">
+          <section class="form-card form-card--wide" aria-labelledby="edit-heading">
+            <h2 id="edit-heading">Your notes</h2>
+            <div class="alert" id="edit-alert" role="alert" hidden></div>
+
+            <form id="edit-form" novalidate>
+              <fieldset class="field">
+                <legend class="field-legend">Cooking status</legend>
+                <div class="segmented">
+                  <input type="radio" id="status-want" name="status" value="want_to_cook">
+                  <label for="status-want">Want to cook</label>
+                  <input type="radio" id="status-tried" name="status" value="tried">
+                  <label for="status-tried">Tried</label>
+                  <input type="radio" id="status-favourite" name="status" value="favourite">
+                  <label for="status-favourite">Favourite</label>
+                </div>
+                <p class="field-error" data-error-for="status"></p>
+              </fieldset>
+
+              <fieldset class="field">
+                <legend class="field-legend">Your rating</legend>
+                <div class="star-rating">
+                  <input type="radio" id="rating-1" name="rating" value="1">
+                  <label for="rating-1" data-star="1"><span aria-hidden="true">★</span><span class="visually-hidden">1 star</span></label>
+                  <input type="radio" id="rating-2" name="rating" value="2">
+                  <label for="rating-2" data-star="2"><span aria-hidden="true">★</span><span class="visually-hidden">2 stars</span></label>
+                  <input type="radio" id="rating-3" name="rating" value="3">
+                  <label for="rating-3" data-star="3"><span aria-hidden="true">★</span><span class="visually-hidden">3 stars</span></label>
+                  <input type="radio" id="rating-4" name="rating" value="4">
+                  <label for="rating-4" data-star="4"><span aria-hidden="true">★</span><span class="visually-hidden">4 stars</span></label>
+                  <input type="radio" id="rating-5" name="rating" value="5">
+                  <label for="rating-5" data-star="5"><span aria-hidden="true">★</span><span class="visually-hidden">5 stars</span></label>
+                  <input type="radio" id="rating-none" name="rating" value="">
+                  <label for="rating-none" class="rating-none">No rating</label>
+                </div>
+                <p class="field-error" data-error-for="rating"></p>
+              </fieldset>
+
+              <div class="field">
+                <label for="tags">Tags <span class="optional">(optional)</span></label>
+                <input id="tags" name="tags" type="text" maxlength="400" autocomplete="off"
+                       aria-describedby="tags-hint tags-error">
+                <p class="field-hint" id="tags-hint">Separate tags with commas, e.g. quick, spicy, meal prep. Up to 10.</p>
+                <p class="field-error" id="tags-error" data-error-for="tags"></p>
+                <div class="tag-suggestions" id="tag-suggestions"></div>
+              </div>
+
+              <div class="field">
+                <label for="notes">Notes <span class="optional">(optional)</span></label>
+                <textarea id="notes" name="notes" rows="6" maxlength="2000"
+                          aria-describedby="notes-hint notes-error"></textarea>
+                <p class="field-hint" id="notes-hint">Changes you made, what to try next time. Up to 2000 characters.</p>
+                <p class="field-error" id="notes-error" data-error-for="notes"></p>
+              </div>
+
+              <button class="button" type="submit">Save changes</button>
+            </form>
+          </section>
+
+          <section class="form-card form-card--wide danger-zone" aria-labelledby="remove-heading">
+            <h2 id="remove-heading">Remove recipe</h2>
+            <p>Removes this recipe and your notes, rating and tags from your cookbook. You can save the recipe again later, but your notes will be gone.</p>
+            <div class="alert" id="remove-alert" role="alert" hidden></div>
+            <button class="button button--secondary" type="button" id="remove-button">Remove from cookbook</button>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span data-year></span> RecipeShelf. Recipe data from <a href="https://www.themealdb.com" rel="noopener">TheMealDB</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

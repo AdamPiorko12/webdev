@@ -7,7 +7,7 @@ Registered users save recipes with notes, ratings, cooking status and tags.
 
 Stack: Node.js, Express, SQLite (built into Node.js, no native build needed), HTML, CSS, vanilla JavaScript.
 
-Current status: Stage 3 of 8 (TheMealDB recipe search). See "Development stages" below.
+Current status: Stage 4 of 8 (personal cookbook). See "Development stages" below.
 
 
 Requirements
@@ -65,11 +65,11 @@ src/app.js             Express app: middleware, routes, 404 and error handling
 src/config.js          Reads configuration from environment variables
 src/db/connection.js   Opens SQLite and applies the schema
 src/db/session-store.js  Saves login sessions in SQLite
-src/models/            SQL queries for each table (user-model.js)
+src/models/            SQL queries per area (user-model.js, cookbook-model.js)
 src/services/mealdb.js All requests to TheMealDB, with timeout, caching and error handling
 src/middleware/auth.js Loads the logged-in user; protects private routes
 src/routes/            API route handlers and private page routes
-src/utils/             Validation, session helpers and HttpError
+src/utils/             Validation (accounts and cookbook), session helpers, HttpError
 database/schema.sql    Database creation script (all tables)
 database/init-db.js    Creates the database and lists its tables
 data/                  SQLite database file lives here (git-ignored)
@@ -101,11 +101,24 @@ GET    /api/recipes/:id       Full recipe: ingredients, steps, links
 Errors: 400 invalid input, 404 recipe not found,
         502 TheMealDB unavailable, 504 TheMealDB timed out (8 s)
 
+Personal cookbook (login required, otherwise 401)
+GET    /api/cookbook                 List my saved recipes
+GET    /api/cookbook/tags            My tags with recipe counts
+GET    /api/cookbook/meal/:mealId    Is this TheMealDB recipe saved?
+POST   /api/cookbook                 Save { mealId, status? }
+GET    /api/cookbook/:id             One saved recipe
+PATCH  /api/cookbook/:id             Edit { notes, rating, status, tags }
+DELETE /api/cookbook/:id             Remove from my cookbook
+A saved recipe that belongs to another user answers 404.
+Status values: want_to_cook, tried, favourite. Rating: 1 to 5 or null.
+
 Pages
 /                      Public: recipe search (?q=...&type=name|ingredient)
 /recipe?id=52772       Public: recipe details
 /login, /register      Public
 /profile               Private: redirects to /login when logged out
+/cookbook              Private: my saved recipes
+/cookbook/recipe?id=1  Private: edit notes, rating, status, tags; remove
 
 
 Development stages
@@ -113,7 +126,7 @@ Development stages
 1. Project foundation (complete)
 2. Authentication (complete)
 3. TheMealDB integration (complete)
-4. Personal cookbook CRUD
+4. Personal cookbook CRUD (complete)
 5. Advanced search and filtering
 6. Security and responsive polish
 7. Testing and code quality

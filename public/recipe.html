@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="/css/styles.css">
   <script src="/js/main.js" defer></script>
   <script src="/js/recipes-ui.js" defer></script>
+  <script src="/js/cookbook-ui.js" defer></script>
+  <script src="/js/cookbook-save.js" defer></script>
   <script src="/js/recipe.js" defer></script>
 </head>
 <body>
@@ -30,6 +32,7 @@
           <li><a href="/about">About</a></li>
           <li data-auth="guest"><a href="/login">Log in</a></li>
           <li data-auth="guest"><a class="nav-cta" href="/register">Sign up</a></li>
+          <li data-auth="user" hidden><a href="/cookbook">My cookbook</a></li>
           <li data-auth="user" hidden><a href="/profile">My profile</a></li>
           <li data-auth="user" hidden><button class="nav-button" type="button" data-logout>Log out</button></li>
         </ul>
@@ -53,6 +56,8 @@
         <div class="recipe-intro">
           <h1 id="recipe-title" tabindex="-1"></h1>
           <ul class="tag-list" id="recipe-meta" role="list"></ul>
+          <!-- Save to cookbook controls, filled in by js/cookbook-save.js -->
+          <div class="save-panel" id="save-panel" aria-live="polite"></div>
           <p class="recipe-links" id="recipe-links"></p>
         </div>
       </header>
