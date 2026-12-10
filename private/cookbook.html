@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Your saved RecipeShelf recipes.">
+  <title>My cookbook | RecipeShelf</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/js/main.js" defer></script>
+  <script src="/js/recipes-ui.js" defer></script>
+  <script src="/js/cookbook-ui.js" defer></script>
+  <script src="/js/cookbook.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/img/favicon.svg" alt="" width="32" height="32">
+        <span>RecipeShelf</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="visually-hidden">Menu</span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Main">
+        <ul class="nav-list">
+          <li><a href="/">Home</a></li>
+          <li><a href="/about">About</a></li>
+          <li data-auth="guest"><a href="/login">Log in</a></li>
+          <li data-auth="guest"><a class="nav-cta" href="/register">Sign up</a></li>
+          <li data-auth="user" hidden><a href="/cookbook">My cookbook</a></li>
+          <li data-auth="user" hidden><a href="/profile">My profile</a></li>
+          <li data-auth="user" hidden><button class="nav-button" type="button" data-logout>Log out</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section">
+      <div class="container">
+        <header class="page-header">
+          <h1>My cookbook</h1>
+          <p class="page-subtitle" id="cookbook-summary"></p>
+        </header>
+
+        <div id="cookbook-status" role="status" aria-live="polite"></div>
+        <ul class="recipe-grid" id="cookbook-list" role="list" aria-label="Saved recipes"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; <span data-year></span> RecipeShelf. Recipe data from <a href="https://www.themealdb.com" rel="noopener">TheMealDB</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

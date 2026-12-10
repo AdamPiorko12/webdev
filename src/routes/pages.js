@@ -22,5 +22,7 @@ function sendPrivatePage(fileName) {
 }
 
 router.get('/profile', requireAuthPage, sendPrivatePage('profile.html'));
+router.get('/cookbook', requireAuthPage, sendPrivatePage('cookbook.html'));
+router.get('/cookbook/recipe', requireAuthPage, sendPrivatePage('saved-recipe.html'));
 
 module.exports = router;

@@ -100,6 +100,9 @@ function renderRecipe(recipe) {
 
   clearState(recipeStatus);
   recipeArticle.hidden = false;
+
+  // Lets other scripts (e.g. the Save to cookbook button) react to the recipe.
+  document.dispatchEvent(new CustomEvent('recipe:loaded', { detail: recipe }));
 }
 
 async function loadRecipe() {

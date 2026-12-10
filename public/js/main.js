@@ -109,6 +109,7 @@ function initLogoutButtons() {
 const NOTICES = {
   'logged-out': 'You have been logged out.',
   'account-deleted': 'Your account has been deleted.',
+  'recipe-removed': 'The recipe was removed from your cookbook.',
 };
 
 /** Shows a dismissible message at the top of the main content. */
