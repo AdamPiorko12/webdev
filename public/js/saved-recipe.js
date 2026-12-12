@@ -20,11 +20,12 @@ function updateStarHighlight() {
   });
 }
 
+/** "2026-12-05 21:02:27" (UTC, from SQLite) -> "5 Dec 2026, 21:02" in local time */
 function formatDateTime(sqliteDate) {
-  const date = new Date(`${sqliteDate.replace(' ', 'T')}Z`);
-  return Number.isNaN(date.getTime())
-    ? ''
-    : date.toLocaleString('en-IE', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const date = parseSqliteDate(sqliteDate);
+  return date
+    ? date.toLocaleString('en-IE', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+    : '';
 }
 
 /** Puts the saved recipe's data into the header and the form. */

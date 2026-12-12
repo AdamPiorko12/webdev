@@ -60,6 +60,15 @@ async function fetchJson(url, { timeoutMs = 8000, ...options } = {}) {
   }
 }
 
+/**
+ * SQLite stores times as "2026-12-05 21:02:27" in UTC. Returns a Date,
+ * or null if the text is not a valid date.
+ */
+function parseSqliteDate(text) {
+  const date = new Date(`${String(text).replace(' ', 'T')}Z`);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 /** Sends `data` as JSON with the given method (POST, PUT, DELETE). */
 function sendJson(url, method, data = {}) {
   return fetchJson(url, {

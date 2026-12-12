@@ -13,6 +13,16 @@ function getSafeNextPath() {
   return isLocalPath ? next : '/profile';
 }
 
+// "Create an account" / "Log in" links keep ?next=, so someone who came
+// from "Log in to save this recipe" still returns to that recipe.
+(function keepNextOnSwitchLinks() {
+  const next = new URLSearchParams(window.location.search).get('next');
+  if (!next) return;
+  document.querySelectorAll('.form-footer a[href="/login"], .form-footer a[href="/register"]').forEach((link) => {
+    link.href = `${link.getAttribute('href')}?next=${encodeURIComponent(getSafeNextPath())}`;
+  });
+})();
+
 // Already logged in? There is nothing to do on these pages.
 authReady.then((user) => {
   if (user) window.location.replace(getSafeNextPath());

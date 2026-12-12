@@ -140,17 +140,6 @@ async function loadFilterOptions() {
   }
 }
 
-/**
- * A select can only show values it has an option for. If the URL has a
- * value that is not in the list (yet), add it so the search is not lost;
- * the server will say if it is not valid.
- */
-function ensureOption(select, value) {
-  if (value && ![...select.options].some((option) => option.value === value)) {
-    addOptions(select, [value]);
-  }
-}
-
 // ---------- Results ----------
 
 /** Heading like: Recipes with "chicken, garlic" */

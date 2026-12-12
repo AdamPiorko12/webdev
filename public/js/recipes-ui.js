@@ -99,3 +99,17 @@ function showState(container, { type, title, message = '', actions = [] }) {
 function clearState(container) {
   container.replaceChildren();
 }
+
+/**
+ * A <select> can only show a value it has an option for. Used when a value
+ * arrives from the URL before (or without) the menu's options, so the
+ * filter is not silently lost; the server says if the value is not valid.
+ */
+function ensureOption(select, value, label = value) {
+  if (value && ![...select.options].some((option) => option.value === value)) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = label;
+    select.append(option);
+  }
+}

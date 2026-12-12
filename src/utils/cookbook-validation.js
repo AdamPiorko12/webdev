@@ -124,7 +124,6 @@ function parseCookbookFilters(query, sortOptions) {
 }
 
 module.exports = {
-  STATUSES,
   parseCookbookFilters,
   LIMITS,
   validateMealId,

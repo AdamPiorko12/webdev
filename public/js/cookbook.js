@@ -60,16 +60,6 @@ function isFiltered(filters) {
   return FILTER_NAMES.some((name) => name !== 'sort' && filters[name]);
 }
 
-/** Adds an option to a select if it is missing (e.g. a tag from an old link). */
-function ensureOption(select, value, label = value) {
-  if (value && ![...select.options].some((option) => option.value === value)) {
-    const option = document.createElement('option');
-    option.value = value;
-    option.textContent = label;
-    select.append(option);
-  }
-}
-
 function fillFilterForm(filters) {
   ensureOption(filterForm.elements.tag, filters.tag);
   ensureOption(filterForm.elements.category, filters.category);

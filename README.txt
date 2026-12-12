@@ -7,7 +7,7 @@ Registered users save recipes with notes, ratings, cooking status and tags.
 
 Stack: Node.js, Express, SQLite (built into Node.js, no native build needed), HTML, CSS, vanilla JavaScript.
 
-Current status: Stage 6 of 8 (security and responsive design). See "Development stages" below.
+Current status: Stage 7 of 8 (testing and code quality). See "Development stages" below.
 
 
 Requirements
@@ -16,26 +16,49 @@ Requirements
 - npm (installed with Node.js)
 
 
-Installation
-------------
-1. Open a terminal in the project folder.
-2. Install dependencies:
+Installation (on a new computer)
+--------------------------------
+1. Install Node.js 22.13 or newer from https://nodejs.org (the LTS
+   version is fine). Check it with:  node -v
+2. Get the project, either by unzipping it or with:
+       git clone <repository URL>
+3. Open a terminal in the project folder (the one with package.json).
+4. Install dependencies (this creates node_modules; nothing to compile):
        npm install
-3. Create your local configuration file by copying the example:
-       macOS/Linux:        cp .env.example .env
+5. Create your local configuration file by copying the example:
+       macOS/Linux:          cp .env.example .env
        Windows (PowerShell): Copy-Item .env.example .env
-4. (Optional) Create the database and check the tables:
+6. Put a real secret in .env. Generate one with:
+       node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   and paste it as the value of SESSION_SECRET.
+7. (Optional) Create the database and check the tables:
        npm run db:init
    The server also creates the database automatically on first start.
+8. (Optional) Run the automated tests:
+       npm test
 
 
 Running
 -------
     npm start        Start the server
     npm run dev      Start and restart automatically when files change
+    npm test         Run the automated tests
+    npm run db:init  Create the database (if needed) and list its tables
 
 Then open http://localhost:3000 in a browser.
 Stop the server with Ctrl+C.
+
+
+Troubleshooting
+    "Port 3000 is already in use"   Set PORT=3001 in .env, or stop the
+                                    other program using port 3000.
+    "Too many attempts"             A rate limit was reached. Wait, or
+                                    restart the server to reset limits.
+    Recipes do not load             TheMealDB may be unreachable. The
+                                    page shows an error with Try again;
+                                    your saved cookbook still works.
+    ExperimentalWarning: SQLite     Shown by some Node.js versions about
+                                    the built-in SQLite module. Harmless.
 
 
 Configuration (.env)
@@ -70,10 +93,14 @@ src/services/mealdb.js All requests to TheMealDB, with timeout, caching and erro
 src/middleware/auth.js Loads the logged-in user; protects private routes
 src/middleware/security.js  Security headers, rate limits, same-origin check
 src/routes/            API route handlers and private page routes
-src/utils/             Validation (accounts and cookbook), session helpers, HttpError
+src/utils/             Validation (accounts and cookbook), password hashing,
+                       session helpers, HttpError
 database/schema.sql    Database creation script (all tables)
 database/init-db.js    Creates the database and lists its tables
 data/                  SQLite database file lives here (git-ignored)
+tests/                 Automated tests (npm test); tests/support/ holds a
+                       fake TheMealDB and a helper that starts the app
+                       with a temporary database
 public/                Public area: HTML pages, css/, js/, img/
 private/               Private pages, only sent to logged-in users
 
@@ -165,6 +192,19 @@ Errors      Users see short, safe messages. Stack traces and file paths are
 Secrets     SESSION_SECRET comes from .env (git-ignored). In production the
             app will not start without a real secret.
 
+Testing
+-------
+npm test runs 54 automated tests with Node's built-in test runner (no extra
+packages). They use a temporary database and a fake TheMealDB, so they run
+offline and never touch data/recipeshelf.db.
+  tests/validation.test.js  Input validation rules (unit tests)
+  tests/auth.test.js        Register, login, sessions, profile, delete account
+  tests/recipes.test.js     Search, combined filters, sorting, recipe details
+  tests/cookbook.test.js    Cookbook create/read/update/delete, filters,
+                            and that users cannot reach each other's data
+  tests/security.test.js    Headers, CSRF, JSON-only bodies, SQL injection,
+                            error responses and login rate limiting
+
 How search filters work with TheMealDB
 --------------------------------------
 TheMealDB's free API filters by only one thing per request (one
@@ -187,5 +227,5 @@ Development stages
 4. Personal cookbook CRUD (complete)
 5. Advanced search and filtering (complete)
 6. Security and responsive polish (complete)
-7. Testing and code quality
+7. Testing and code quality (complete)
 8. Final integration and submission

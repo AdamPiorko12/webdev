@@ -335,8 +335,6 @@ async function advancedSearch({ query, type, ingredients = [], category, cuisine
 
 module.exports = {
   SORT_OPTIONS: Object.keys(SORTERS),
-  searchByName,
-  filterByIngredient,
   getRecipeById,
   getRandomRecipe,
   listCategories,

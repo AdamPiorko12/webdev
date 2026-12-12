@@ -10,7 +10,7 @@
  * the request, so users can only read and change their own account.
  */
 const express = require('express');
-const bcrypt = require('bcryptjs');
+const { hashPassword, verifyPassword } = require('../utils/passwords');
 const users = require('../models/user-model');
 const { requireAuth } = require('../middleware/auth');
 const { startSession, endSession } = require('../utils/session-helpers');
@@ -25,7 +25,6 @@ const {
 } = require('../utils/validation');
 
 const router = express.Router();
-const BCRYPT_ROUNDS = 12;
 
 router.use(requireAuth);
 
@@ -66,7 +65,7 @@ router.put('/password', passwordLimiter, async (req, res) => {
   const confirmPassword = typeof body.confirmPassword === 'string' ? body.confirmPassword : '';
 
   const user = users.findById(req.user.id);
-  const currentOk = currentPassword && (await bcrypt.compare(currentPassword, user.password_hash));
+  const currentOk = await verifyPassword(currentPassword, user.password_hash);
 
   const fields = collectErrors({
     currentPassword: currentOk ? null : 'Current password is incorrect.',
@@ -77,7 +76,7 @@ router.put('/password', passwordLimiter, async (req, res) => {
     return res.status(400).json({ error: 'Please fix the highlighted fields.', fields });
   }
 
-  users.updatePassword(user.id, await bcrypt.hash(newPassword, BCRYPT_ROUNDS));
+  users.updatePassword(user.id, await hashPassword(newPassword));
 
   // Log out every other device that was logged in with the old password,
   // and give this browser a fresh session id.
@@ -91,7 +90,7 @@ router.delete('/', passwordLimiter, async (req, res) => {
   const password = typeof body.password === 'string' ? body.password : '';
 
   const user = users.findById(req.user.id);
-  const passwordOk = password && (await bcrypt.compare(password, user.password_hash));
+  const passwordOk = await verifyPassword(password, user.password_hash);
   if (!passwordOk) {
     return res.status(400).json({
       error: 'Password is incorrect.',

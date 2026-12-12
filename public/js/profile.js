@@ -11,10 +11,8 @@ const summaryEl = document.querySelector('[data-profile-summary]');
 
 /** "2026-12-05 21:02:27" (UTC, from SQLite) -> "5 December 2026" */
 function formatJoinDate(sqliteDate) {
-  const date = new Date(`${sqliteDate.replace(' ', 'T')}Z`);
-  return Number.isNaN(date.getTime())
-    ? ''
-    : date.toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric' });
+  const date = parseSqliteDate(sqliteDate);
+  return date ? date.toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 }
 
 /** Puts the user's data on the page. textContent/value never run HTML. */
