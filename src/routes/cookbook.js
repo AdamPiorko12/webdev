@@ -1,7 +1,9 @@
 /**
  * Personal cookbook API: /api/cookbook (every route requires login)
  *
- *   GET    /                  list my saved recipes
+ *   GET    /                  list my saved recipes; optional filters:
+ *                             ?q= &status= &rating=1..5|none &tag= &category= &area= &sort=
+ *   GET    /facets            values to filter by (statuses, categories, cuisines, tags) with counts
  *   GET    /tags              my tags, with how many recipes use each
  *   GET    /meal/:mealId      is this TheMealDB recipe in my cookbook?
  *   POST   /                  save a recipe   { mealId, status? }
@@ -24,6 +26,7 @@ const {
   validateRating,
   validateStatus,
   normaliseTags,
+  parseCookbookFilters,
 } = require('../utils/cookbook-validation');
 
 const router = express.Router();
@@ -40,8 +43,15 @@ function loadOwnRecipe(req) {
 }
 
 router.get('/', (req, res) => {
-  const recipes = cookbook.listByUser(req.user.id);
-  res.json({ count: recipes.length, recipes });
+  const { filters, error } = parseCookbookFilters(req.query, cookbook.SORT_OPTIONS);
+  if (error) throw new HttpError(400, error);
+
+  const recipes = cookbook.listByUser(req.user.id, filters);
+  res.json({ count: recipes.length, total: cookbook.countByUser(req.user.id), recipes });
+});
+
+router.get('/facets', (req, res) => {
+  res.json(cookbook.facets(req.user.id));
 });
 
 router.get('/tags', (req, res) => {

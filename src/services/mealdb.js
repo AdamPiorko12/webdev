@@ -179,8 +179,11 @@ async function filterByIngredient(ingredient) {
 
 /** One full recipe by id (lookup.php?i=), or null when it does not exist. */
 async function getRecipeById(id) {
-  const [meal] = mealsFrom(await request('lookup.php', { i: id }));
-  return meal ? toDetail(meal) : null;
+  const [meals, cuisineNames] = await Promise.all([
+    request('lookup.php', { i: id }).then(mealsFrom),
+    getCuisineNameLookup(),
+  ]);
+  return meals[0] ? withCuisineName(toDetail(meals[0]), cuisineNames) : null;
 }
 
 /** A random full recipe (random.php). Never cached, or it would stop being random. */
@@ -189,9 +192,154 @@ async function getRandomRecipe() {
   return meal ? toDetail(meal) : null;
 }
 
+// ---------- Categories, cuisines and advanced search (Stage 5) ----------
+
+/** All category names, e.g. ["Beef", "Breakfast", ...] (list.php?c=list). */
+async function listCategories() {
+  const meals = mealsFrom(await request('list.php', { c: 'list' }));
+  return meals
+    .map((meal) => text(meal.strCategory))
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b));
+}
+
+/**
+ * All cuisines (list.php?a=list), e.g. { name: "Italian", country: "Italy" }.
+ * TheMealDB lists every country, including some with no recipes yet.
+ */
+async function listCuisines() {
+  const meals = mealsFrom(await request('list.php', { a: 'list' }));
+  return meals
+    .map((meal) => ({ name: text(meal.strArea) || text(meal.strCountry), country: text(meal.strCountry) }))
+    .filter((cuisine) => cuisine.name)
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * Map from country to cuisine name ("Brazil" -> "Brazilian"), used to show
+ * consistent cuisine names. If the list cannot be loaded, names are shown
+ * as TheMealDB sent them instead of failing the whole request.
+ */
+async function getCuisineNameLookup() {
+  try {
+    const cuisines = await listCuisines();
+    return new Map(cuisines.filter((c) => c.country).map((c) => [c.country.toLowerCase(), c.name]));
+  } catch {
+    return new Map();
+  }
+}
+
+function withCuisineName(recipe, cuisineNames) {
+  const name = recipe.area && cuisineNames.get(recipe.area.toLowerCase());
+  return name ? { ...recipe, area: name } : recipe;
+}
+
+/** Recipes in one category (filter.php?c=). */
+async function filterByCategory(category) {
+  const meals = mealsFrom(await request('filter.php', { c: category }));
+  return meals.map(toSummary);
+}
+
+/**
+ * Recipes from one cuisine. TheMealDB files older recipes under the
+ * cuisine name ("Italian") but newer ones only under the country
+ * ("Brazil"), so both are requested and the two lists are combined.
+ */
+async function filterByCuisine({ name, country }) {
+  const requests = [request('filter.php', { a: name })];
+  if (country && country.toLowerCase() !== name.toLowerCase()) {
+    requests.push(request('filter.php', { a: country }));
+  }
+  const lists = (await Promise.all(requests)).map((data) => mealsFrom(data).map(toSummary));
+
+  const byId = new Map();
+  lists.flat().forEach((recipe) => {
+    if (!byId.has(recipe.id)) byId.set(recipe.id, recipe);
+  });
+  return [...byId.values()];
+}
+
+/**
+ * Keeps only recipes that appear in every list (the "AND" of all filters).
+ * Details missing from one list (e.g. category) are filled in from another.
+ */
+function intersectLists(lists) {
+  const [first, ...others] = lists;
+  const otherMaps = others.map((list) => new Map(list.map((recipe) => [recipe.id, recipe])));
+
+  return first
+    .filter((recipe) => otherMaps.every((map) => map.has(recipe.id)))
+    .map((recipe) => {
+      const merged = { ...recipe };
+      for (const map of otherMaps) {
+        const other = map.get(recipe.id);
+        for (const field of ['name', 'thumb', 'category', 'area']) {
+          if (!merged[field] && other[field]) merged[field] = other[field];
+        }
+      }
+      return merged;
+    });
+}
+
+const SORTERS = {
+  relevance: null, // keep TheMealDB's order
+  'name-asc': (a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }),
+  'name-desc': (a, b) => b.name.localeCompare(a.name, 'en', { sensitivity: 'base' }),
+};
+
+// The free API may cap how many recipes one filter returns.
+const POSSIBLE_RESULT_CAP = 100;
+
+/**
+ * Combines any of: a name search OR 1 to 3 ingredients, a category and a
+ * cuisine. The free API only filters by one thing per request, so each
+ * filter is a separate request (cached), and only recipes that appear in
+ * every result are kept.
+ *
+ *   options: { query, type: 'name' | 'ingredient', ingredients: [],
+ *              category, cuisine: { name, country }, sort }
+ *   returns: { recipes, notices } where notices explain anything the
+ *            user should know about how the results were found.
+ */
+async function advancedSearch({ query, type, ingredients = [], category, cuisine, sort = 'relevance' }) {
+  const sources = [];
+  const notices = [];
+
+  if (query && type === 'name') sources.push(searchByName(query));
+  if (type === 'ingredient') ingredients.forEach((ingredient) => sources.push(filterByIngredient(ingredient)));
+  if (category) sources.push(filterByCategory(category));
+  if (cuisine) sources.push(filterByCuisine(cuisine));
+
+  const [lists, cuisineNames] = await Promise.all([Promise.all(sources), getCuisineNameLookup()]);
+
+  if (ingredients.length > 1) {
+    notices.push(`Showing recipes that use all of: ${ingredients.join(', ')}.`);
+  }
+  if (lists.some((list) => list.length >= POSSIBLE_RESULT_CAP)) {
+    notices.push(
+      "TheMealDB's free API may limit how many recipes one filter returns, so a few matches could be missing. Add another filter to narrow the search."
+    );
+  }
+
+  const recipes = intersectLists(lists).map((recipe) => {
+    const result = withCuisineName(recipe, cuisineNames);
+    // When a filter is active we know the value for every result.
+    if (category) result.category = category;
+    if (cuisine) result.area = cuisine.name;
+    return result;
+  });
+
+  if (SORTERS[sort]) recipes.sort(SORTERS[sort]);
+  return { recipes, notices };
+}
+
 module.exports = {
+  SORT_OPTIONS: Object.keys(SORTERS),
   searchByName,
   filterByIngredient,
   getRecipeById,
   getRandomRecipe,
+  listCategories,
+  listCuisines,
+  advancedSearch,
 };

@@ -66,6 +66,22 @@
             <button class="button" type="submit">Search</button>
           </div>
           <p class="search-hint" id="search-hint">Search by recipe name, e.g. lasagne, curry or pie.</p>
+
+          <div class="search-filters">
+            <div class="filter-field">
+              <label for="category-select">Category</label>
+              <select id="category-select" name="category">
+                <option value="">All categories</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="cuisine-select">Cuisine</label>
+              <select id="cuisine-select" name="cuisine">
+                <option value="">All cuisines</option>
+              </select>
+            </div>
+          </div>
+          <p class="search-hint" id="filters-hint">Choose a category or cuisine on its own to browse, or combine them with a search.</p>
         </form>
 
         <div class="quick-searches">
@@ -73,9 +89,9 @@
           <ul class="chip-list" aria-labelledby="quick-label">
             <li><a class="chip" href="/?q=chicken&amp;type=ingredient">Chicken</a></li>
             <li><a class="chip" href="/?q=pasta&amp;type=name">Pasta</a></li>
-            <li><a class="chip" href="/?q=salmon&amp;type=ingredient">Salmon</a></li>
-            <li><a class="chip" href="/?q=curry&amp;type=name">Curry</a></li>
-            <li><a class="chip" href="/?q=cake&amp;type=name">Cake</a></li>
+            <li><a class="chip" href="/?q=garlic%2C+chicken&amp;type=ingredient">Garlic + chicken</a></li>
+            <li><a class="chip" href="/?category=Seafood">Seafood</a></li>
+            <li><a class="chip" href="/?cuisine=Italian&amp;category=Vegetarian">Italian vegetarian</a></li>
           </ul>
           <button class="chip chip--button" type="button" id="random-button">Surprise me</button>
         </div>
@@ -84,7 +100,19 @@
 
     <section class="section results-section" id="results" aria-labelledby="results-heading" hidden>
       <div class="container">
-        <h2 id="results-heading" class="results-heading" tabindex="-1">Results</h2>
+        <div class="results-header">
+          <h2 id="results-heading" class="results-heading" tabindex="-1">Results</h2>
+          <div class="sort-field" id="sort-field" hidden>
+            <label for="sort-select">Sort by</label>
+            <select id="sort-select">
+              <option value="relevance">Best match</option>
+              <option value="name-asc">Name A to Z</option>
+              <option value="name-desc">Name Z to A</option>
+            </select>
+          </div>
+        </div>
+        <ul class="active-filters" id="active-filters" aria-label="Active filters" hidden></ul>
+        <ul class="search-notices" id="search-notices" hidden></ul>
         <div class="results-status" id="results-status" role="status" aria-live="polite"></div>
         <ul class="recipe-grid" id="results-list" role="list"></ul>
       </div>

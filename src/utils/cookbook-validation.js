@@ -87,8 +87,45 @@ function normaliseTags(input) {
   return { tags, error: null };
 }
 
+/**
+ * Reads cookbook filters from a query string (?status=tried&rating=4...).
+ * Empty values mean "no filter". Returns { filters, error }.
+ *   rating: "1" to "5" = at least that many stars, "none" = not rated yet
+ */
+function parseCookbookFilters(query, sortOptions) {
+  const value = (name) => (typeof query[name] === 'string' ? query[name].trim() : '');
+  const filters = {
+    q: value('q'),
+    status: value('status'),
+    tag: value('tag'),
+    category: value('category'),
+    area: value('area'),
+    sort: value('sort') || 'updated',
+    minRating: null,
+    unrated: false,
+  };
+
+  if (filters.q.length > 60) return { error: 'Search can be at most 60 characters.' };
+  if (filters.status && validateStatus(filters.status)) return { error: validateStatus(filters.status) };
+  if (!sortOptions.includes(filters.sort)) return { error: 'Unknown sort option.' };
+
+  for (const name of ['tag', 'category', 'area']) {
+    if (filters[name].length > 50 || (filters[name] && !/^[\p{L}\p{N} '’&,.-]+$/u.test(filters[name]))) {
+      return { error: `Invalid ${name} filter.` };
+    }
+  }
+
+  const rating = value('rating');
+  if (rating === 'none') filters.unrated = true;
+  else if (/^[1-5]$/.test(rating)) filters.minRating = Number(rating);
+  else if (rating) return { error: 'Rating filter must be 1 to 5 or "none".' };
+
+  return { filters, error: null };
+}
+
 module.exports = {
   STATUSES,
+  parseCookbookFilters,
   LIMITS,
   validateMealId,
   validateNotes,

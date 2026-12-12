@@ -1222,6 +1222,202 @@ fieldset.field {
   border-color: var(--color-error);
 }
 
+/* ---------- Filters and sorting (search page and cookbook) ---------- */
+.search-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.filter-field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.filter-field label,
+.sort-field label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.filter-field select,
+.filter-field input[type="search"],
+.sort-field select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  font-size: 1rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid #b9ab9d;
+  border-radius: 0.5rem;
+}
+
+.filter-field select:disabled {
+  color: var(--color-muted);
+  background: var(--color-bg);
+}
+
+.results-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.results-header .results-heading {
+  margin: 0;
+}
+
+.sort-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sort-field label {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.sort-field select {
+  width: auto;
+}
+
+/* Removable chips for each active filter */
+.active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-3);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text);
+  background: var(--color-warm-soft);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.filter-chip:hover {
+  border-color: var(--color-primary);
+}
+
+.filter-chip-x {
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--color-primary-dark);
+}
+
+.filter-chip--clear {
+  color: var(--color-muted);
+  background: none;
+  border-color: var(--color-border);
+}
+
+.search-notices {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-6);
+  font-size: 0.9rem;
+  color: var(--color-text);
+  background: #fff8e6;
+  border: 1px solid #f0dca8;
+  border-radius: 0.5rem;
+}
+
+/* Cookbook filter panel */
+.cookbook-filters {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.segmented--status {
+  flex-wrap: wrap;
+  max-width: none;
+  border-radius: var(--radius);
+}
+
+.segmented--status label {
+  flex: 0 1 auto;
+  border-radius: 0.5rem;
+}
+
+.count {
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+.more-filters summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none; /* hide the default marker; the arrow below replaces it */
+}
+
+.more-filters summary::-webkit-details-marker {
+  display: none;
+}
+
+.more-filters summary::before {
+  content: "▸";
+  color: var(--color-primary);
+  transition: transform 0.15s ease;
+}
+
+.more-filters[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.cookbook-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.cookbook-count {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
 /* ---------- Footer ---------- */
 .site-footer {
   margin-top: var(--space-6);
@@ -1320,6 +1516,10 @@ fieldset.field {
   }
 
   .recipe-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .filter-grid {
     grid-template-columns: repeat(4, 1fr);
   }
 

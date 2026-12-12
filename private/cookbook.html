@@ -47,6 +47,74 @@
           <p class="page-subtitle" id="cookbook-summary"></p>
         </header>
 
+        <form class="cookbook-filters" id="cookbook-filters" role="search" aria-label="Filter my cookbook" hidden>
+          <div class="filter-field filter-field--search">
+            <label for="cb-q">Search my cookbook</label>
+            <input id="cb-q" name="q" type="search" maxlength="60" autocomplete="off"
+                   placeholder="Recipe name or words in your notes">
+          </div>
+
+          <fieldset class="filter-field">
+            <legend class="field-legend">Status</legend>
+            <div class="segmented segmented--status">
+              <input type="radio" id="cb-status-all" name="status" value="" checked>
+              <label for="cb-status-all">All <span class="count" data-count="all"></span></label>
+              <input type="radio" id="cb-status-want" name="status" value="want_to_cook">
+              <label for="cb-status-want">Want to cook <span class="count" data-count="want_to_cook"></span></label>
+              <input type="radio" id="cb-status-tried" name="status" value="tried">
+              <label for="cb-status-tried">Tried <span class="count" data-count="tried"></span></label>
+              <input type="radio" id="cb-status-favourite" name="status" value="favourite">
+              <label for="cb-status-favourite">Favourite <span class="count" data-count="favourite"></span></label>
+            </div>
+          </fieldset>
+
+          <details class="more-filters" id="more-filters">
+            <summary>More filters <span class="count" id="more-filters-count"></span></summary>
+            <div class="filter-grid">
+              <div class="filter-field">
+                <label for="cb-rating">Rating</label>
+                <select id="cb-rating" name="rating">
+                  <option value="">Any rating</option>
+                  <option value="5">5 stars</option>
+                  <option value="4">4 stars or more</option>
+                  <option value="3">3 stars or more</option>
+                  <option value="2">2 stars or more</option>
+                  <option value="1">1 star or more</option>
+                  <option value="none">Not rated yet</option>
+                </select>
+              </div>
+              <div class="filter-field">
+                <label for="cb-tag">Tag</label>
+                <select id="cb-tag" name="tag"><option value="">All tags</option></select>
+              </div>
+              <div class="filter-field">
+                <label for="cb-category">Category</label>
+                <select id="cb-category" name="category"><option value="">All categories</option></select>
+              </div>
+              <div class="filter-field">
+                <label for="cb-area">Cuisine</label>
+                <select id="cb-area" name="area"><option value="">All cuisines</option></select>
+              </div>
+            </div>
+          </details>
+
+          <div class="cookbook-toolbar">
+            <p class="cookbook-count" id="cookbook-count" role="status" aria-live="polite"></p>
+            <div class="sort-field">
+              <label for="cb-sort">Sort by</label>
+              <select id="cb-sort" name="sort">
+                <option value="updated">Recently changed</option>
+                <option value="added">Recently saved</option>
+                <option value="name-asc">Name A to Z</option>
+                <option value="name-desc">Name Z to A</option>
+                <option value="rating-desc">Highest rated</option>
+                <option value="rating-asc">Lowest rated</option>
+              </select>
+            </div>
+            <button class="button button--secondary" type="button" id="cb-clear" hidden>Clear filters</button>
+          </div>
+        </form>
+
         <div id="cookbook-status" role="status" aria-live="polite"></div>
         <ul class="recipe-grid" id="cookbook-list" role="list" aria-label="Saved recipes"></ul>
       </div>

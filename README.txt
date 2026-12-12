@@ -7,7 +7,7 @@ Registered users save recipes with notes, ratings, cooking status and tags.
 
 Stack: Node.js, Express, SQLite (built into Node.js, no native build needed), HTML, CSS, vanilla JavaScript.
 
-Current status: Stage 4 of 8 (personal cookbook). See "Development stages" below.
+Current status: Stage 5 of 8 (advanced search and filtering). See "Development stages" below.
 
 
 Requirements
@@ -94,15 +94,25 @@ PUT    /api/profile/password  Change password
 DELETE /api/profile           Delete my account (password required)
 
 Recipes (public, data from TheMealDB)
-GET    /api/recipes/search?q=pasta&type=name         Search by recipe name
-GET    /api/recipes/search?q=garlic&type=ingredient  Search by one ingredient
+GET    /api/recipes/options   Category and cuisine names for the filter menus
+GET    /api/recipes/search    Any combination of these parameters:
+         q=pasta&type=name               recipe name
+         q=chicken,garlic&type=ingredient  1 to 3 ingredients (all must match)
+         category=Seafood                one category
+         cuisine=Italian                 one cuisine
+         sort=relevance | name-asc | name-desc
 GET    /api/recipes/random    One random recipe
 GET    /api/recipes/:id       Full recipe: ingredients, steps, links
 Errors: 400 invalid input, 404 recipe not found,
         502 TheMealDB unavailable, 504 TheMealDB timed out (8 s)
 
 Personal cookbook (login required, otherwise 401)
-GET    /api/cookbook                 List my saved recipes
+GET    /api/cookbook                 List my saved recipes. Optional filters:
+         q= (name or notes)  status=  rating=1..5 (at least) | none
+         tag=  category=  area=  sort=updated | added | name-asc |
+         name-desc | rating-desc | rating-asc
+GET    /api/cookbook/facets          Status counts, categories, cuisines and
+                                     tags in my cookbook (for filter menus)
 GET    /api/cookbook/tags            My tags with recipe counts
 GET    /api/cookbook/meal/:mealId    Is this TheMealDB recipe saved?
 POST   /api/cookbook                 Save { mealId, status? }
@@ -113,13 +123,29 @@ A saved recipe that belongs to another user answers 404.
 Status values: want_to_cook, tried, favourite. Rating: 1 to 5 or null.
 
 Pages
-/                      Public: recipe search (?q=...&type=name|ingredient)
+/                      Public: recipe search and filters
+                       (?q=&type=&category=&cuisine=&sort=)
 /recipe?id=52772       Public: recipe details
 /login, /register      Public
 /profile               Private: redirects to /login when logged out
-/cookbook              Private: my saved recipes
+/cookbook              Private: my saved recipes, with search, filters
+                       and sorting (?status=&rating=&tag=&category=&area=&sort=)
 /cookbook/recipe?id=1  Private: edit notes, rating, status, tags; remove
 
+
+How search filters work with TheMealDB
+--------------------------------------
+TheMealDB's free API filters by only one thing per request (one
+ingredient, one category or one cuisine). RecipeShelf sends one request
+per filter and keeps only the recipes found in every result, so filters
+can be combined. Notes:
+- Multi-ingredient search uses one request per ingredient (maximum 3).
+- Newer TheMealDB recipes are filed under a country ("Brazil") rather
+  than a cuisine ("Brazilian"), so a cuisine filter requests both.
+- TheMealDB lists every country's cuisine, including some with no
+  recipes yet; those show "No recipes found".
+- Filter results from TheMealDB contain only name, photo and id, so
+  ingredient-only results may show no category.
 
 Development stages
 ------------------
@@ -127,7 +153,7 @@ Development stages
 2. Authentication (complete)
 3. TheMealDB integration (complete)
 4. Personal cookbook CRUD (complete)
-5. Advanced search and filtering
+5. Advanced search and filtering (complete)
 6. Security and responsive polish
 7. Testing and code quality
 8. Final integration and submission
