@@ -31,6 +31,8 @@ class SqliteSessionStore extends session.Store {
       touch: db.prepare('UPDATE sessions SET expires = ? WHERE sid = ?'),
       destroy: db.prepare('DELETE FROM sessions WHERE sid = ?'),
       cleanup: db.prepare('DELETE FROM sessions WHERE expires <= ?'),
+      // Sessions are stored as JSON; json_extract reads the userId inside.
+      destroyForUser: db.prepare("DELETE FROM sessions WHERE json_extract(sess, '$.userId') = ?"),
     };
 
     this.cleanup();
@@ -77,6 +79,14 @@ class SqliteSessionStore extends session.Store {
     } catch (err) {
       callback(err);
     }
+  }
+
+  /**
+   * Ends every session belonging to one user, e.g. after a password change
+   * (so a stolen session stops working) or when the account is deleted.
+   */
+  destroyUserSessions(userId) {
+    this.statements.destroyForUser.run(userId);
   }
 
   cleanup() {

@@ -18,6 +18,7 @@ const express = require('express');
 const mealdb = require('../services/mealdb');
 const HttpError = require('../utils/http-error');
 const { clean } = require('../utils/validation');
+const { searchLimiter } = require('../middleware/security');
 
 const router = express.Router();
 
@@ -40,7 +41,7 @@ router.get('/options', async (req, res) => {
   res.json({ categories, cuisines: cuisines.map((cuisine) => cuisine.name) });
 });
 
-router.get('/search', async (req, res) => {
+router.get('/search', searchLimiter, async (req, res) => {
   const query = clean(req.query.q);
   const type = clean(req.query.type) || 'name';
   const categoryParam = clean(req.query.category);

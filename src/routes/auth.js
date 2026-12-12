@@ -10,6 +10,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const users = require('../models/user-model');
 const { startSession, endSession } = require('../utils/session-helpers');
+const { authLimiter } = require('../middleware/security');
 const {
   clean,
   validateUsername,
@@ -31,7 +32,8 @@ const DUMMY_HASH = bcrypt.hashSync('not-a-real-password-1', BCRYPT_ROUNDS);
 
 const LOGIN_FAILED = 'Incorrect username/email or password.';
 
-router.post('/register', async (req, res) => {
+// authLimiter: at most 10 failed attempts per 15 minutes from one address.
+router.post('/register', authLimiter, async (req, res) => {
   const body = req.body || {};
   const username = clean(body.username);
   const email = clean(body.email).toLowerCase();
@@ -61,7 +63,7 @@ router.post('/register', async (req, res) => {
   res.status(201).json({ user: users.toPublicUser(users.findById(userId)) });
 });
 
-router.post('/login', async (req, res) => {
+router.post('/login', authLimiter, async (req, res) => {
   const body = req.body || {};
   const identifier = clean(body.identifier);
   const password = typeof body.password === 'string' ? body.password : '';

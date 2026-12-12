@@ -144,26 +144,45 @@ function initNavToggle() {
     nav.classList.toggle('is-open', open);
   };
 
+  const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+
   toggle.addEventListener('click', () => {
-    setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    setOpen(!isOpen());
   });
 
   // Close the menu with Escape and return focus to the button.
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+    if (event.key === 'Escape' && isOpen()) {
       setOpen(false);
       toggle.focus();
     }
   });
+
+  // Close it when tapping outside the header, or choosing a link.
+  document.addEventListener('click', (event) => {
+    if (isOpen() && !event.target.closest('.site-header')) setOpen(false);
+  });
+  nav.addEventListener('click', (event) => {
+    if (event.target.closest('a')) setOpen(false);
+  });
+
+  // On wider screens the menu is always shown, so reset the toggle.
+  window.matchMedia('(min-width: 48em)').addEventListener('change', (event) => {
+    if (event.matches) setOpen(false);
+  });
 }
 
+/**
+ * Marks the nav link for the current section, e.g. "My cookbook" on both
+ * /cookbook and /cookbook/recipe, and "Home" on the recipe page.
+ */
 function markCurrentNavLink() {
   const current = window.location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+  const section = current === '/recipe' ? '/' : current;
   document.querySelectorAll('.nav-list a').forEach((link) => {
     const linkPath = link.getAttribute('href').replace(/\/$/, '') || '/';
-    if (linkPath === current) {
-      link.setAttribute('aria-current', 'page');
-    }
+    const matches = linkPath === '/' ? section === '/' : section === linkPath || section.startsWith(`${linkPath}/`);
+    if (matches) link.setAttribute('aria-current', 'page');
   });
 }
 

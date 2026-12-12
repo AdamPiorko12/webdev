@@ -7,7 +7,7 @@ Registered users save recipes with notes, ratings, cooking status and tags.
 
 Stack: Node.js, Express, SQLite (built into Node.js, no native build needed), HTML, CSS, vanilla JavaScript.
 
-Current status: Stage 5 of 8 (advanced search and filtering). See "Development stages" below.
+Current status: Stage 6 of 8 (security and responsive design). See "Development stages" below.
 
 
 Requirements
@@ -68,6 +68,7 @@ src/db/session-store.js  Saves login sessions in SQLite
 src/models/            SQL queries per area (user-model.js, cookbook-model.js)
 src/services/mealdb.js All requests to TheMealDB, with timeout, caching and error handling
 src/middleware/auth.js Loads the logged-in user; protects private routes
+src/middleware/security.js  Security headers, rate limits, same-origin check
 src/routes/            API route handlers and private page routes
 src/utils/             Validation (accounts and cookbook), session helpers, HttpError
 database/schema.sql    Database creation script (all tables)
@@ -133,6 +134,37 @@ Pages
 /cookbook/recipe?id=1  Private: edit notes, rating, status, tags; remove
 
 
+Security
+--------
+Passwords   Hashed with bcrypt (cost 12); never stored or sent in plain text.
+            At least 8 characters with a letter and a number.
+Sessions    Stored in SQLite. Cookie is HttpOnly (JavaScript cannot read it),
+            SameSite=Lax, and Secure (HTTPS only) in production. The session
+            id is replaced at login and after a password change. Changing the
+            password or deleting the account logs out every other device.
+SQL         Every query uses ? parameters. The only SQL built at runtime is
+            the cookbook filter, made from fixed pieces; the sort order comes
+            from a fixed list.
+XSS         Pages build content with textContent, never innerHTML. A strict
+            Content Security Policy allows only our own scripts and styles
+            (no inline code) and images from TheMealDB.
+CSRF        Requests that change data must come from our own pages (Origin
+            check) and must be JSON; plus the SameSite=Lax cookie.
+Rate limits Login/registration: 10 failed attempts per 15 minutes per address.
+            Password change/account deletion: 10 failures per 15 minutes.
+            Recipe search: 60 per minute. All API routes: 600 per 15 minutes.
+            Limits are kept in memory, so they reset when the server restarts.
+Headers     helmet: Content-Security-Policy, X-Content-Type-Options,
+            X-Frame-Options, Referrer-Policy; X-Powered-By removed.
+            In production also Strict-Transport-Security.
+Access      Every cookbook and profile query includes the logged-in user's id.
+            Another user's saved recipe answers 404. Private pages are served
+            from private/ only after a login check and are never cached.
+Errors      Users see short, safe messages. Stack traces and file paths are
+            only written to the server log.
+Secrets     SESSION_SECRET comes from .env (git-ignored). In production the
+            app will not start without a real secret.
+
 How search filters work with TheMealDB
 --------------------------------------
 TheMealDB's free API filters by only one thing per request (one
@@ -154,6 +186,6 @@ Development stages
 3. TheMealDB integration (complete)
 4. Personal cookbook CRUD (complete)
 5. Advanced search and filtering (complete)
-6. Security and responsive polish
+6. Security and responsive polish (complete)
 7. Testing and code quality
 8. Final integration and submission

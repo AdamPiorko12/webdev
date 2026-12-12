@@ -10,6 +10,7 @@ const config = require('./config');
 const db = require('./db/connection');
 const SqliteSessionStore = require('./db/session-store');
 const { loadUser } = require('./middleware/auth');
+const { securityHeaders, apiLimiter, requireSameOrigin, requireJsonBody } = require('./middleware/security');
 const healthRouter = require('./routes/health');
 const authRouter = require('./routes/auth');
 const profileRouter = require('./routes/profile');
@@ -24,6 +25,13 @@ const PUBLIC_DIR = path.join(config.projectRoot, 'public');
 if (config.isProduction) {
   app.set('trust proxy', 1);
 }
+
+// Security headers on every response (Content Security Policy and others).
+app.use(securityHeaders);
+
+// Every API request: overall rate limit, must come from our own pages
+// when it changes data, and must send JSON (see middleware/security.js).
+app.use('/api', apiLimiter, requireSameOrigin, requireJsonBody);
 
 // Parse JSON request bodies. The size limit stops oversized payloads.
 app.use(express.json({ limit: '10kb' }));
@@ -89,6 +97,7 @@ app.use((err, req, res, next) => {
   }
   let message = 'Something went wrong. Please try again.';
   if (err.isPublic) message = err.message; // HttpError: written to be shown to users
+  else if (err.type === 'entity.parse.failed') message = 'The request body is not valid JSON.';
   else if (status === 413) message = 'Request body is too large.';
   else if (status < 500) message = 'Bad request.';
   if (req.path.startsWith('/api')) {
