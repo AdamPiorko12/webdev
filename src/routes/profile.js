@@ -13,7 +13,8 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const users = require('../models/user-model');
 const { requireAuth } = require('../middleware/auth');
-const { endSession } = require('../utils/session-helpers');
+const { startSession, endSession } = require('../utils/session-helpers');
+const { passwordLimiter } = require('../middleware/security');
 const {
   clean,
   validateEmail,
@@ -58,7 +59,7 @@ router.put('/', (req, res) => {
   res.json({ message: 'Profile saved.', user: users.toPublicUser(users.findById(req.user.id)) });
 });
 
-router.put('/password', async (req, res) => {
+router.put('/password', passwordLimiter, async (req, res) => {
   const body = req.body || {};
   const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
   const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
@@ -77,10 +78,15 @@ router.put('/password', async (req, res) => {
   }
 
   users.updatePassword(user.id, await bcrypt.hash(newPassword, BCRYPT_ROUNDS));
-  res.json({ message: 'Password changed.' });
+
+  // Log out every other device that was logged in with the old password,
+  // and give this browser a fresh session id.
+  req.sessionStore.destroyUserSessions(user.id);
+  await startSession(req, user.id);
+  res.json({ message: 'Password changed. Any other devices have been logged out.' });
 });
 
-router.delete('/', async (req, res) => {
+router.delete('/', passwordLimiter, async (req, res) => {
   const body = req.body || {};
   const password = typeof body.password === 'string' ? body.password : '';
 
@@ -94,6 +100,7 @@ router.delete('/', async (req, res) => {
   }
 
   users.remove(user.id);
+  req.sessionStore.destroyUserSessions(user.id); // other devices too
   await endSession(req, res);
   res.json({ message: 'Your account has been deleted.' });
 });
