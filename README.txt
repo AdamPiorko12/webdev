@@ -7,7 +7,12 @@ Registered users save recipes with notes, ratings, cooking status and tags.
 
 Stack: Node.js, Express, SQLite (built into Node.js, no native build needed), HTML, CSS, vanilla JavaScript.
 
-Current status: Stage 7 of 8 (testing and code quality). See "Development stages" below.
+Current status: complete (all 8 development stages).
+
+GitHub repository: AdamPiorko12/webdev
+                   https://github.com/AdamPiorko12/webdev
+Authors:           Gracjan Bobko and Adam Piorkowski (pair project).
+                   See "Development stages" below.
 
 
 Requirements
@@ -34,7 +39,11 @@ Installation (on a new computer)
 7. (Optional) Create the database and check the tables:
        npm run db:init
    The server also creates the database automatically on first start.
-8. (Optional) Run the automated tests:
+8. (Optional) Load the demo accounts and demo cookbook:
+       npm run db:seed
+   or rebuild the database from the included dump instead:
+       npm run db:restore
+9. (Optional) Run the automated tests:
        npm test
 
 
@@ -44,6 +53,15 @@ Running
     npm run dev      Start and restart automatically when files change
     npm test         Run the automated tests
     npm run db:init  Create the database (if needed) and list its tables
+    npm run db:seed  Add demo accounts and cookbook (see Demo accounts)
+    npm run db:show  Print the users and saved recipes as tables
+    npm run db:dump  Export the database to database/dump.sql
+    npm run db:restore  Rebuild an empty database from database/dump.sql
+    npm run package  Make recipeshelf-submission.zip (see Submission)
+
+Demo accounts (after npm run db:seed or npm run db:restore)
+    demo / Demo1234   5 saved recipes with notes, ratings, statuses, tags
+    alex / Alex1234   2 saved recipes
 
 Then open http://localhost:3000 in a browser.
 Stop the server with Ctrl+C.
@@ -97,6 +115,12 @@ src/utils/             Validation (accounts and cookbook), password hashing,
                        session helpers, HttpError
 database/schema.sql    Database creation script (all tables)
 database/init-db.js    Creates the database and lists its tables
+database/seed.js       Population script: demo accounts and cookbook
+database/dump.js       Exports the database as SQL (database/dump.sql)
+database/restore.js    Rebuilds an empty database from a dump
+database/show.js       Prints the database contents as tables
+database/dump.sql      Database dump: schema plus the demo data
+docs/                  Submission checklist and demo video script
 data/                  SQLite database file lives here (git-ignored)
 tests/                 Automated tests (npm test); tests/support/ holds a
                        fake TheMealDB and a helper that starts the app
@@ -194,7 +218,7 @@ Secrets     SESSION_SECRET comes from .env (git-ignored). In production the
 
 Testing
 -------
-npm test runs 54 automated tests with Node's built-in test runner (no extra
+npm test runs 60 automated tests with Node's built-in test runner (no extra
 packages). They use a temporary database and a fake TheMealDB, so they run
 offline and never touch data/recipeshelf.db.
   tests/validation.test.js  Input validation rules (unit tests)
@@ -204,6 +228,67 @@ offline and never touch data/recipeshelf.db.
                             and that users cannot reach each other's data
   tests/security.test.js    Headers, CSRF, JSON-only bodies, SQL injection,
                             error responses and login rate limiting
+  tests/database-scripts.test.js
+                            Seed, dump and restore round trip
+
+Database scripts
+----------------
+Creation     database/schema.sql creates every table. It runs automatically
+             when the server starts, or with npm run db:init.
+Population   npm run db:seed adds the demo accounts and their cookbooks.
+             It only ever adds or (with -- --reset) replaces the demo
+             accounts; other users are never touched.
+Dump         npm run db:dump writes database/dump.sql: the schema plus an
+             INSERT for every row. Login sessions are left out.
+Restore      npm run db:restore rebuilds the database from the dump. It only
+             runs on an empty database, so it cannot overwrite real data.
+             To start again: stop the server, delete data/recipeshelf.db,
+             run npm run db:restore.
+Inspect      npm run db:show prints the users and saved recipes, e.g. to
+             show the effect of saving or editing a recipe.
+
+The database file is data/recipeshelf.db. It is created on first start,
+is git-ignored, and keeps all data when the server restarts.
+
+
+Deployment
+----------
+RecipeShelf runs anywhere Node.js 22.13+ runs (a VPS, Render, Railway, a
+university server). It needs:
+1. Environment variables (set them in the host's dashboard or in .env):
+       NODE_ENV=production
+       SESSION_SECRET=<long random string>   (the app will not start without it)
+       PORT=<the port the host gives you>    (many hosts set this for you)
+2. HTTPS. In production the login cookie is only sent over HTTPS and
+   browsers are told to use HTTPS for a year. Put the app behind the
+   host's HTTPS or a reverse proxy (e.g. nginx); the app already trusts
+   one proxy so secure cookies work there.
+3. A persistent disk for data/ (or set DB_PATH to a folder on one).
+   Without it the database is lost whenever the host restarts the app.
+4. Install and start:
+       npm ci --omit=dev
+       npm start
+   On your own server, a process manager (e.g. pm2 or a systemd service)
+   restarts the app if it stops.
+5. Health check: GET /api/health answers {"status":"ok"} when the server
+   and database are working.
+6. Backups: npm run db:dump -- backups/<date>.sql
+
+Note: rate limits are kept in memory, per server process. That is fine
+for one server; several servers would each keep their own limits.
+
+
+Submission
+----------
+npm run package creates recipeshelf-submission.zip from the latest commit.
+The ZIP contains one application folder, recipeshelf/, with all source
+code, README.txt, database/schema.sql, the population and dump scripts and
+database/dump.sql. It never contains node_modules, .env or the local
+database file (git does not track them). Commit first, then run it.
+
+The full checklist is in docs/submission-checklist.txt, and the demo video
+plan is in docs/demo-script.txt.
+
 
 How search filters work with TheMealDB
 --------------------------------------
@@ -221,11 +306,12 @@ can be combined. Notes:
 
 Development stages
 ------------------
-1. Project foundation (complete)
-2. Authentication (complete)
-3. TheMealDB integration (complete)
-4. Personal cookbook CRUD (complete)
-5. Advanced search and filtering (complete)
-6. Security and responsive polish (complete)
-7. Testing and code quality (complete)
-8. Final integration and submission
+Stage  Owner             Commit   Work
+1      Gracjan Bobko     8b5b748  Project foundation: server, schema, layout
+2      Adam Piorkowski   1a245b6  Authentication: accounts, sessions, profile
+3      Gracjan Bobko     a89fef8  TheMealDB integration: search, recipe pages
+4      Adam Piorkowski   4709d9a  Personal cookbook: save, edit, delete
+5      Gracjan Bobko     3e02b62  Advanced search and cookbook filters
+6      Adam Piorkowski   df1b33a  Security and responsive polish
+7      Gracjan Bobko     28e46e1  Automated tests and code quality
+8      Adam Piorkowski   (final)  Database scripts, deployment, submission
