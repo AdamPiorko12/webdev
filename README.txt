@@ -120,7 +120,6 @@ database/dump.js       Exports the database as SQL (database/dump.sql)
 database/restore.js    Rebuilds an empty database from a dump
 database/show.js       Prints the database contents as tables
 database/dump.sql      Database dump: schema plus the demo data
-docs/                  Submission checklist and demo video script
 data/                  SQLite database file lives here (git-ignored)
 tests/                 Automated tests (npm test); tests/support/ holds a
                        fake TheMealDB and a helper that starts the app
@@ -285,9 +284,6 @@ The ZIP contains one application folder, recipeshelf/, with all source
 code, README.txt, database/schema.sql, the population and dump scripts and
 database/dump.sql. It never contains node_modules, .env or the local
 database file (git does not track them). Commit first, then run it.
-
-The full checklist is in docs/submission-checklist.txt, and the demo video
-plan is in docs/demo-script.txt.
 
 
 How search filters work with TheMealDB
